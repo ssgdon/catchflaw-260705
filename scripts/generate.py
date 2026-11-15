@@ -717,6 +717,9 @@ META_PIXEL_ID_ADS = '1979642769286351'
 # autoConfig를 꺼서 버튼 글자·페이지 메타데이터 자동 수집을 막는다(보내겠다고 적은 것만 — privacy 페이지 문구와 맞춤).
 # 운영자 기기(cf_internal)는 아무것도 안 보내고, catchflaw.com이 아닌 호스트(로컬 미리보기)는 큐에만 쌓고 스크립트를 싣지 않는다.
 # 이벤트 관리자의 '자동 고급 매칭'은 켜지 말 것 — 피드백 창의 휴대폰 번호가 해시로 넘어간다.
+# 2026-11-16 메신저 인앱 표시: GA4·Clarity 둘 다 카카오톡 브라우저를 따로 구분하지 않아(GA는 'Android Webview'·Clarity는 'Other')
+# 공유받아 들어온 방문을 셀 수 없었다. UA에 KAKAOTALK·Line·BAND가 있으면 세션에 한 번 GA 이벤트 inapp_kakaotalk|inapp_line|inapp_band,
+# Clarity 태그 inapp=앱 이름(녹화 목록 필터용). 이벤트 이름에 앱을 넣은 건 매개변수는 맞춤 측정기준 등록 없이는 API로 못 나누기 때문.
 META_PIXEL_INIT = ' '.join(f"fbq('set', 'autoConfig', false, '{i}'); fbq('init', '{i}');" for i in (META_PIXEL_ID, META_PIXEL_ID_ADS) if i)
 GA4 = f'''<script>
   window.dataLayer = window.dataLayer || [];
@@ -737,6 +740,11 @@ GA4 = f'''<script>
   gtag('config', '{GA4_ID}', cfIn ? {{traffic_type: 'internal'}} : {{}});
   window.clarity = window.clarity || function(){{(window.clarity.q = window.clarity.q || []).push(arguments);}};
   if (cfIn) clarity('set', 'traffic', 'internal');
+  var cfApp = (navigator.userAgent.match(/KAKAOTALK| Line\\/|BAND\\//i) || [''])[0].toLowerCase().replace(/[^a-z]/g, '');
+  if (cfApp) {{
+    clarity('set', 'inapp', cfApp);
+    try {{ if (!sessionStorage.getItem('cf_inapp')) {{ sessionStorage.setItem('cf_inapp', '1'); gtag('event', 'inapp_' + cfApp); }} }} catch (e) {{}}
+  }}
   (function(f){{
     if (f.fbq) return;
     var n = f.fbq = function(){{ n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }};
