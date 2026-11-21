@@ -297,6 +297,46 @@
   {
    "q": "텐진",
    "city": false
+  },
+  {
+   "q": "더 브랙퍼스트",
+   "has": "the-breakfast-hotel-fukuoka-tenjin",
+   "name": "The BREAKFAST HOTEL 후쿠오카 텐진 — 영어 이름을 한글로(자음 뼈대, 2026-11-22 실검색)"
+  },
+  {
+   "q": "더브랙퍼스트",
+   "has": "the-breakfast-hotel-fukuoka-nakasu",
+   "name": "The BREAKFAST HOTEL 후쿠오카 나카스"
+  },
+  {
+   "q": "브렉퍼스트 호텔 나카스",
+   "top": "the-breakfast-hotel-fukuoka-nakasu",
+   "name": "The BREAKFAST HOTEL 후쿠오카 나카스"
+  },
+  {
+   "q": "더랭",
+   "top": "the-lang-hotel-hakata",
+   "name": "더 랑 호텔 하카타 — 별칭(search_aliases.json), 예전엔 더 베이직스로 붙음"
+  },
+  {
+   "q": "하코자키",
+   "none": true,
+   "name": "동네 이름 — 예전엔 도미 인 하카타기온에 붙음(앞부분 오타 허용이 헐거웠다)"
+  },
+  {
+   "q": "분쇼도",
+   "none": true,
+   "name": "목록에 없는 호텔(구글 장소 검색이 맡는다)"
+  },
+  {
+   "q": "노네트",
+   "none": true,
+   "name": "목록에 없는 호텔"
+  },
+  {
+   "q": "bouncee",
+   "none": true,
+   "name": "목록에 없는 호텔"
   }
  ]
 }

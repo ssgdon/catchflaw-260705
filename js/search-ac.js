@@ -55,11 +55,48 @@
     s = s.replace(/에키마에|역마에|역 앞/g, ' 역앞 ').replace(/스테이션/g, ' 역 ').replace(/에키(?!마)/g, ' 역 ');
     s = s.replace(/([가-힣]+)/g, ' $1 ').replace(/([0-9]+)/g, ' $1 ');           // 한글 ↔ 로마자·숫자·가나 경계
     s = s.replace(/([가-힣]{2,})(호텔스|호텔|후쿠오카)/g, '$1 ').replace(/(호텔스|호텔|후쿠오카)([가-힣]{2,})/g, ' $2');
+    s = s.replace(/(^|\s)더(?=[가-힣])/g, '$1더 ');   // 붙여 쓴 관사: 더랭 → 더 랭, 더브랙퍼스트 → 더 브랙퍼스트 (2026-11-22)
     return s.split(SEP).filter(Boolean).map(function (w) { return SYN[w] || w; });
   }
   function toks(s) {
     if (!STOP) { STOP = {}; STOPW.forEach(function (w) { STOP[fold(w)] = 1; }); }
     return words(s).map(fold).filter(function (t) { return t && !STOP[t]; });
+  }
+
+  /* ── 한글 ↔ 로마자 자음 뼈대 (2026-11-22, 실검색 '더 브랙퍼스트' → The BREAKFAST HOTEL) ──
+     이름이 영어뿐인 호텔을 한글로 치면(또는 반대로) 소리 키가 글자부터 달라 늘 0점이었다. 모음을 버리고 자음만 같은 소리 묶음으로 바꿔 비교한다:
+     브랙퍼스트 → brgbsd = breakfast, 랭 → rng = lang, 바운시 → bns = bouncee. 같은 글자끼리는 쓰지 않는다(하코자키↔하카타기온처럼 헐거워짐) —
+     소리 키로 못 찾은 낱말에만, 한글 검색어 ↔ 호텔의 로마자 낱말(또는 반대)로만, 뼈대 3자 이상이 똑같거나 4자 이상이 앞부분일 때만. */
+  var SKH = { 'ㄱ': 'g', 'ㄴ': 'n', 'ㄷ': 'd', 'ㄹ': 'r', 'ㅁ': 'm', 'ㅂ': 'b', 'ㅅ': 's', 'ㅈ': 'j', 'ㅎ': 'h' };
+  var SKL = { b: 'b', p: 'b', f: 'b', v: 'b', d: 'd', t: 'd', g: 'g', k: 'g', q: 'g', c: 'g', j: 'j', z: 'j', l: 'r', r: 'r', m: 'm', n: 'n', s: 's', h: 'h' };
+  function isHan(t) { return /[ㄱ-ㅎ가-힣]/.test(t); }
+  function skel(t) {   // t = 낱말(접었든 아니든)
+    var o = '', i, c, n;
+    if (isHan(t)) {
+      t = fold(t);
+      for (i = 0; i < t.length; i++) {
+        c = t.charAt(i); n = t.charAt(i + 1);
+        var beforeV = n && JUNG.indexOf(n) >= 0;
+        if (c === 'ㅇ') { if (!beforeV) o += 'ng'; }           // 받침 ㅇ만 소리가 있다
+        else if (c === 'ㅅ' && !beforeV) o += 'd';              // 받침 ㅅ(하얏트)은 ㄷ 소리
+        else if (SKH[c]) o += SKH[c];
+      }
+    } else {
+      t = String(t).toLowerCase().replace(/[^a-z]/g, '');
+      t = t.replace(/ph/g, 'f').replace(/sh/g, 's').replace(/ch/g, 'j').replace(/th/g, 's').replace(/ck/g, 'k').replace(/x/g, 'ks')
+           .replace(/c(?=[eiy])/g, 's').replace(/g(?=[ei])/g, 'j').replace(/([aeiou])r(?![aeiouy])/g, '$1');   // center → 센터, park → 파크
+      for (i = 0; i < t.length; i++) if (SKL[t.charAt(i)]) o += SKL[t.charAt(i)];
+    }
+    return o.replace(/(.)+/g, '$1');
+  }
+  function skScore(qt, h) {   // 소리 키로 0점인 쿼리 낱말 1개 — 글자가 다른 쪽 뼈대와만 비교
+    var pool = isHan(qt) ? h.skL : h.skH, k, best = 0;
+    if (!pool.length || (k = skel(qt)).length < 3) return 0;
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i] === k) return 1.2;
+      if (k.length >= 4 && pool[i].indexOf(k) === 0) best = 1;
+    }
+    return best;
   }
 
   var PREP = null, DICT = null, DICT_MAX = 0;
@@ -74,7 +111,11 @@
       [it.en].concat(it.al || []).forEach(function (n) { var tk = toks(n); tk.forEach(add); if (tk.length) full.push(tk.join('')); });
       (it.tok || []).forEach(function (t) { var f = fold(String(t).toLowerCase()); if (!STOP[f]) add(f); });
       full.unshift(main.join(''));
-      return { it: it, tk: Object.keys(set), main: main, full: full, cho: cho(it.t.replace(/호텔스|호텔|후쿠오카|숙소/g, '')) };
+      var skL = {}, skH = {};   // 이름·영문·별칭 낱말의 자음 뼈대(로마자 쪽 / 한글 쪽)
+      [it.t, it.en].concat(it.al || []).forEach(function (n) {
+        words(n).forEach(function (w) { if (STOP[fold(w)] || /[0-9]/.test(w)) return; var k = skel(w); if (k.length >= 3) (isHan(w) ? skH : skL)[k] = 1; });
+      });
+      return { it: it, tk: Object.keys(set), main: main, full: full, skL: Object.keys(skL), skH: Object.keys(skH), cho: cho(it.t.replace(/호텔스|호텔|후쿠오카|숙소/g, '')) };
     });
     PREP = { n: idx.length, list: list };
     return list;
@@ -114,7 +155,7 @@
       var t = tk[i];
       if (t === qt) return 3;
       if (L >= 2 && t.indexOf(qt) === 0) { best = 2; continue; }
-      if (best < 1.5 && L >= 4 && lim && (lev(qt, t, lim) <= lim || (L >= 5 && t.length > L && lev(qt, t.slice(0, L), lim) <= lim))) { best = 1.5; continue; }   // 4자모(니코↔닛코)는 낱말 전체만, 5자모부터 앞부분도(메이가 마이스테이스에 붙지 않게)
+      if (best < 1.5 && L >= 4 && lim && (lev(qt, t, lim) <= lim || (L >= 5 && t.length > L && lev(qt, t.slice(0, L), 1) <= 1))) { best = 1.5; continue; }   // 4자모(니코↔닛코)는 낱말 전체만, 5자모부터 앞부분도(메이가 마이스테이스에 붙지 않게), 앞부분은 1글자 차이까지만(하코자키가 하카타기온에 붙었다, 2026-11-22)
       if (best < 1 && L >= 4 && t.indexOf(qt) > 0) best = 1;
     }
     return best;
@@ -125,7 +166,7 @@
     var qcho = /^[ㄱ-ㅎ\s]+$/.test(q) ? q.replace(/\s+/g, '') : '';
     if (!qt.length && !qcho) return [];
     // 토큰마다 맞는 호텔 수(df) → 드문 말(브랜드)일수록 무겁게: '라이브맥스 에키마에'에서 '역앞'보다 '라이브맥스'
-    var sc = list.map(function (h) { return qt.map(function (t) { return tokScore(t, h.tk); }); }), df = qt.map(function () { return 0; });
+    var sc = list.map(function (h) { return qt.map(function (t) { return tokScore(t, h.tk) || skScore(t, h); }); }), df = qt.map(function () { return 0; });
     sc.forEach(function (row) { row.forEach(function (v, k) { if (v) df[k]++; }); });
     var idf = df.map(function (d) { return Math.log(1 + list.length / Math.max(d, 1)); });
     for (i = 0; i < list.length; i++) {
@@ -268,14 +309,22 @@
         if (j.url) return { url: j.url, ours: [], other: [] };
         var ours = [], other = [], seen = {}, ps = j.places || [];
         // 이름이 검색어와 닮았거나(소리 키 바이그램 0.3 이상) 구글이 딱 1곳만 준 경우만 믿는다 — '방음 좋은 숙소' 같은 말에 아무 호텔이나 붙지 않게
-        var bq = bigrams(qTokens(q).join(''));
-        ps = ps.filter(function (p) { return ps.length === 1 || dice(bq, bigrams(toks(p.name).join(''))) >= 0.3; });
+        // 한글로 친 영어 이름(브랙퍼스트 ↔ BREAKFAST, 노넷테 ↔ Nonette)은 글자가 달라 닮음이 0이라 정답을 버렸다(2026-11-22) —
+        // 검색어 첫 낱말(브랜드)의 자음 뼈대가 글자가 다른 이름 낱말과 같으면 믿는다
+        var bq = bigrams(qTokens(q).join('')), qw = words(q).filter(function (w) { return !STOP[fold(w)]; });
+        var q1 = qw.length ? skel(qw[0]) : '', qHan = qw.length ? isHan(qw[0]) : false;
+        var skLike = function (name) {
+          return q1.length >= 2 && words(name).some(function (w) { if (isHan(w) === qHan) return false; var k = skel(w); return k === q1 || (q1.length >= 4 && k.indexOf(q1) === 0); });
+        };
+        ps = ps.filter(function (p) { return ps.length === 1 || dice(bq, bigrams(toks(p.name).join(''))) >= 0.3 || skLike(p.name); });
+        var first = '';   // 구글 1순위가 우리 호텔인지('ours') 목록에 없는 호텔인지('other') — 검색 화면이 결과로 보여 줄지 정한다
         ps.forEach(function (p) {
           var h = byId(p.id), n;
           if (!h && p.lat != null && (n = nearest(+p.lat, +p.lng, 25))) h = { id: n.id, t: n.name, u: n.u };
+          if (!first) first = h ? 'ours' : 'other';
           if (h) { if (!seen[h.id]) { seen[h.id] = 1; ours.push(h); } } else other.push(p);
         });
-        return { ours: ours, other: other };
+        return { ours: ours, other: other, first: first };
       })
       .catch(function () { clearTimeout(tm); return null; });
   }
