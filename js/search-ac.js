@@ -87,7 +87,7 @@
            .replace(/c(?=[eiy])/g, 's').replace(/g(?=[ei])/g, 'j').replace(/([aeiou])r(?![aeiouy])/g, '$1');   // center → 센터, park → 파크
       for (i = 0; i < t.length; i++) if (SKL[t.charAt(i)]) o += SKL[t.charAt(i)];
     }
-    return o.replace(/(.)+/g, '$1');
+    return o.replace(/(.)\1+/g, '$1');
   }
   function skScore(qt, h) {   // 소리 키로 0점인 쿼리 낱말 1개 — 글자가 다른 쪽 뼈대와만 비교
     var pool = isHan(qt) ? h.skL : h.skH, k, best = 0;
@@ -298,6 +298,7 @@
   /* ── 구글 장소 검색으로 한 번 더 (SEARCH-2611) — functions/api/find.js ──
      사이트 안에서 못 찾았을 때만 부른다(검색 결과 없음 화면 · 공유 짧은 링크). 우리 호텔 ID = 구글 장소 ID라 id로 바로 맞추고,
      ID가 다르면(장소 ID 갱신) 25m 안의 우리 호텔. 그래도 아니면 '아직 분석 전' 호텔(other). 실패·키 없음 = null → 화면은 그대로. */
+  var GENERIC = /게스트\s?하우스|guest\s?house|호스텔|hostel|레지던스|residence|ゲストハウス|ホステル/gi;
   function remote(q) {
     if (!window.fetch) return Promise.resolve(null);
     var ctl = window.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, 6000) : 0;
@@ -311,12 +312,17 @@
         // 이름이 검색어와 닮았거나(소리 키 바이그램 0.3 이상) 구글이 딱 1곳만 준 경우만 믿는다 — '방음 좋은 숙소' 같은 말에 아무 호텔이나 붙지 않게
         // 한글로 친 영어 이름(브랙퍼스트 ↔ BREAKFAST, 노넷테 ↔ Nonette)은 글자가 달라 닮음이 0이라 정답을 버렸다(2026-11-22) —
         // 검색어 첫 낱말(브랜드)의 자음 뼈대가 글자가 다른 이름 낱말과 같으면 믿는다
-        var bq = bigrams(qTokens(q).join('')), qw = words(q).filter(function (w) { return !STOP[fold(w)]; });
+        // 2026-12-19: 숙소 종류 말(게스트하우스·호스텔·인·레지던스)은 닮음에서 뺀다 — '히로미야게스트하우스'가 '게스트하우스 지카'로 붙었다.
+        //   붙여 쓴 한글 ↔ 띄어 쓴 영어(네오필드 ↔ Neo Field)는 이름 낱말을 이어 붙인 뼈대와도 비교한다
+        var gen = function (s) { return String(s || '').replace(GENERIC, ' '); };
+        var bq = bigrams(qTokens(gen(q)).join('')), qw = words(gen(q)).filter(function (w) { return !STOP[fold(w)]; });
         var q1 = qw.length ? skel(qw[0]) : '', qHan = qw.length ? isHan(qw[0]) : false;
         var skLike = function (name) {
-          return q1.length >= 2 && words(name).some(function (w) { if (isHan(w) === qHan) return false; var k = skel(w); return k === q1 || (q1.length >= 4 && k.indexOf(q1) === 0); });
+          var ws = words(gen(name)).filter(function (w) { return !STOP[fold(w)] && isHan(w) !== qHan; });
+          var cand = ws.map(skel).concat(ws.length > 1 ? [skel(ws.join(''))] : []);
+          return q1.length >= 2 && cand.some(function (k) { return k === q1 || (q1.length >= 4 && k.indexOf(q1) === 0); });
         };
-        ps = ps.filter(function (p) { return ps.length === 1 || dice(bq, bigrams(toks(p.name).join(''))) >= 0.3 || skLike(p.name); });
+        ps = ps.filter(function (p) { return (ps.length === 1 && bq.n) || dice(bq, bigrams(toks(gen(p.name)).join(''))) >= 0.3 || skLike(p.name); });
         var first = '';   // 구글 1순위가 우리 호텔인지('ours') 목록에 없는 호텔인지('other') — 검색 화면이 결과로 보여 줄지 정한다
         ps.forEach(function (p) {
           var h = byId(p.id), n;

@@ -337,6 +337,16 @@
    "q": "bouncee",
    "none": true,
    "name": "목록에 없는 호텔"
+  },
+  {
+   "q": "블렉퍼스트",
+   "has": "the-breakfast-hotel-fukuoka-tenjin",
+   "name": "The BREAKFAST HOTEL — 블+렉 겹친 ㄹ(2026-12-17 실검색, 자음 뼈대 겹침 접기 버그)"
+  },
+  {
+   "q": "더 브렉퍼스트 호텔 텐진",
+   "top": "the-breakfast-hotel-fukuoka-tenjin",
+   "name": "The BREAKFAST HOTEL 후쿠오카 텐진(2026-11-24 실검색)"
   }
  ]
 }
