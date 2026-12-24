@@ -18,9 +18,13 @@
     { code: 'svc',    ko: '직원', label: '불친절은 못 넘어가',        kw: '직원 응대·대기',          chip: '응대' },
     { code: 'locsaf', ko: '위치', label: '위치가 제일 중요해',        kw: '역까지 거리·밤길',        chip: '위치' }
   ];
-  // 예산 구간 = generate.py PRICE_BANDS(평일 4)·PRICE_BANDS_WE(주말 4) — 빌드가 window.CF_PRICE_BANDS로 주입 (2026-10-10 분포 기준)
-  var PB = window.CF_PRICE_BANDS || { wd: [['b1', '10만원 미만'], ['b2', '10~15만원'], ['b3', '15~20만원'], ['b4', '20만원 이상']],
-                                      we: [['w1', '30만원 미만'], ['w2', '30~40만원'], ['w3', '40~50만원'], ['w4', '50만원 이상']] };
+  // 평일 예산 구간 = generate.py PRICE_BANDS — 빌드가 window.CF_PRICE_BANDS로 주입 (2026-10-10 분포 기준)
+  // 주말 구간은 여기가 정본(2026-12-25, 주입된 we는 안 쓴다) — 달력 가격으로 주말 값이 내려가 옛 구간(30·40·50만원)은 열에 아홉이 '30만원 미만'이었다.
+  // 호텔별 구간(h.pbw)은 빌드 뒤 scripts/price_pages.py가 WE_CUTS로 다시 매긴다. 문구와 다르면 그 스크립트가 멈춘다
+  var PB = {
+    wd: (window.CF_PRICE_BANDS || {}).wd || [['b1', '10만원 미만'], ['b2', '10~15만원'], ['b3', '15~20만원'], ['b4', '20만원 이상']],
+    we: [['w1', '15만원 미만'], ['w2', '15~20만원'], ['w3', '20~25만원'], ['w4', '25만원 이상']]
+  };
   var ANY = { code: '', label: '상관없어요' };
   var BUDGETS = [ANY].concat(PB.wd.map(function (x) { return { code: x[0], label: x[1] }; }));
   var BUDGETS_W = [ANY].concat(PB.we.map(function (x) { return { code: x[0], label: x[1] }; }));

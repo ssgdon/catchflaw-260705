@@ -8,6 +8,7 @@
 ② 비교해 볼 만한 호텔 3곳: "sim": [{id, u, n, img, km: 이 호텔과의 직선 거리(좌표 없으면 null → at: 역 도보), st: 성급, pt: 평일 가격, p: 실망 확률}]
    손님이 실제로 바꿔 묵을 만한 곳 = 위치·가격·급이 비슷하고, 이 호텔보다 나쁘지 않은 곳.
    가격은 **같은 날짜끼리** 비교한다(앞 90일, 두 곳 다 값이 있는 날 20일 이상). 자료 = docs/data/compare.js(빌드 산출물) + hotels.json 성급.
+③ 맞춤 추천 주말 예산 구간: docs/data/index.js의 pbw를 화면에 보이는 주말 가격(ptw, 만원)으로 다시 매긴다(WE_CUTS).
 
 사용: python scripts/price_pages.py [--check]   (--check = 고른 결과 요약만 출력, 파일은 안 씀)
 """
@@ -19,7 +20,9 @@ sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parents[1]
 SRC, OUT = ROOT / 'data-src' / 'price_calendar.json', ROOT / 'docs' / 'data' / 'pc'
 CMP, HOTELS, PAIRS = ROOT / 'docs' / 'data' / 'compare.js', ROOT / 'data-src' / 'hotels.json', ROOT / 'scripts' / 'compare_pairs.json'
+INDEX, REC_JS = ROOT / 'docs' / 'data' / 'index.js', ROOT / 'js' / 'recommend.js'
 BASE_DAYS, MIN_DAYS, MIN_COMMON = 90, 10, 20
+WE_CUTS = (15, 20, 25)      # 주말 예산 구간 경계(만원) — js/recommend.js 문구와 같아야 한다
 HOSTEL_RX = re.compile(r'캡슐|호스텔|캐빈|게스트\s?하우스|도미토리|나인아워스|사우나|cabin|capsule|hostel', re.I)
 # 조건을 단계로 푼다: (거리 km, 가격 배율 아래, 위, 성급 차이). 3곳이 차면 멈춘다
 #   마지막 단계는 가격을 보지 않는다 — 비슷한 값이 없는 최고급·외곽 호텔, 구글에 가격이 없는 캡슐·레지던스용
@@ -124,6 +127,26 @@ def build_sim(cal):
     return out
 
 
+def weekend_bands(index=INDEX):
+    """검색 화면이 주말 예산을 거르는 값(pbw) 다시 매기기. 고를 때 보는 문구(recommend.js)와 다르면 멈춘다."""
+    a, b, c = WE_CUTS
+    js = REC_JS.read_text(encoding='utf-8')
+    for code, label in zip(('w1', 'w2', 'w3', 'w4'), (f'{a}만원 미만', f'{a}~{b}만원', f'{b}~{c}만원', f'{c}만원 이상')):
+        if f"['{code}', '{label}']" not in js:
+            sys.exit(f"[price_pages] js/recommend.js의 주말 구간 문구가 WE_CUTS와 다름: {code} '{label}' 없음")
+    t = index.read_text(encoding='utf-8')
+    i, j = t.index('['), t.rindex(']') + 1
+    H, n = json.loads(t[i:j]), [0] * 4
+    for h in H:
+        m = re.search(r'([\d,]+)만원', h.get('ptw') or '')
+        k = sum(int(m.group(1).replace(',', '')) >= x for x in WE_CUTS) if m else None
+        h['pbw'] = None if k is None else f'w{k + 1}'
+        if k is not None:
+            n[k] += 1
+    index.write_text(t[:i] + json.dumps(H, ensure_ascii=False) + t[j:], encoding='utf-8', newline='')
+    print(f'[price_pages] 주말 예산 구간 {WE_CUTS}만원 → {n}')
+
+
 def main():
     cal, check = load_calendar(), '--check' in sys.argv
     sim = build_sim(cal)
@@ -132,6 +155,7 @@ def main():
         print(f'[추천] {len(sim)}곳 · 단계별 {[sum(x["step"] == i for x in G) for i in range(len(STEPS))]} · 거리 중앙 {median(x["d"] for x in G):.2f}km'
               f' · 걸어서 20분 안 {sum(x["d"] <= 1.03 for x in G) / len(G):.0%} · 가격 배율 25% 안 {sum(.8 <= (x["r"] or 0) <= 1.25 for x in G) / len(G):.0%} · 같은 날짜로 비교 {sum(x["same"] for x in G) / len(G):.0%}')
         return
+    weekend_bands()
     if not cal and not sim:
         print('[price_pages] 자료 없음 — 건너뜀'); return
     OUT.mkdir(parents=True, exist_ok=True)
