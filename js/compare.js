@@ -1,5 +1,6 @@
 /* P5 호텔 비교함 — 로그인 없이 localStorage('cf_cmp')에 최대 3곳 [{id,n,img}].
    - 담기 버튼: [data-cmp-id] (+ data-cmp-name, data-cmp-img). 상세 .cmp-btn · 검색 카드 사진 위 비교 원 .hcard-cmp 공용, 동적 렌더 카드도 위임 처리.
+   - data-cmp-self="{id}": 이 버튼으로 담을 때 지금 보는 호텔도 함께 담는다(상세 '비교해 볼 만한 호텔' 행 — 한 번 눌러 바로 비교)
    - 플로팅 비교함: .cmp-tray(자동 생성) = 링크(→ compare?ids=a,b,c, 공유 가능한 URL) + 닫기(×, 비교함 비우기·되돌리기 토스트)
    - html.has-cmp: 비교함이 있을 때(검색의 지도 버튼 등 겹침 회피용)
    - GA4: compare_add / compare_remove / compare_open / compare_clear / compare_undo */
@@ -26,16 +27,22 @@
     toast('비교함을 비웠어요', { label: '되돌리기', fn: function () { set(prev); ev('compare_undo', { count: prev.length }); } });
   }
 
+  function item(b) { return { id: b.getAttribute('data-cmp-id'), n: b.getAttribute('data-cmp-name') || '', img: b.getAttribute('data-cmp-img') || '' }; }
+
   function toggle(btn) {
     var id = btn.getAttribute('data-cmp-id'), a = get();
     var i = a.map(function (x) { return x.id; }).indexOf(id);
     if (i >= 0) { a.splice(i, 1); ev('compare_remove', { hotel_id: id }); }
     else {
       if (a.length >= MAX) { toast('비교는 ' + MAX + '곳까지 담을 수 있어요'); return; }
-      a.push({ id: id, n: btn.getAttribute('data-cmp-name') || '', img: btn.getAttribute('data-cmp-img') || '' });
+      var sid = btn.getAttribute('data-cmp-self'), self = sid && !has(sid) && a.length < MAX - 1 && document.querySelector('[data-cmp-id="' + sid + '"]');
+      if (self) a.push(item(self));
+      a.push(item(btn));
+      if (btn.getAttribute('data-ga')) ev('detail_click', { placement: btn.getAttribute('data-ga'), block: 'sec-next' });   // 전파를 막아 공통 기록(detail-page.js)에 안 잡힌다
       ev('compare_add', { hotel_id: id, count: a.length });
+      document.documentElement.classList.remove('is-scroll-down');   // 아래로 넘기는 중엔 트레이가 숨는다 — 담은 순간엔 보여야 '비교하기'로 이어진다
       set(a);   // 트레이를 먼저 그려야 토스트가 트레이 위로 뜬다(backnav.js liftPx)
-      if (a.length === 1) toast('비교함에 담았어요');
+      if (self) toast('이 호텔과 함께 담았어요'); else if (a.length === 1) toast('비교함에 담았어요');
       return;
     }
     set(a);
