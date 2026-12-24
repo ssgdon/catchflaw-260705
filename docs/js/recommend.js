@@ -78,6 +78,7 @@
   window.CFRec = { CATS: CATS, BUDGETS: BUDGETS, BUDGETS_W: BUDGETS_W, AREA_DESC: AREA_DESC, MUSTS: MUSTS, mustBy: mustBy, normNo: normNo, byCode: byCode, open: openPage };
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // rec_choose(2026-11-15): 단계마다 고를 때 — 끝까지 간 rec_submit만으로는 어디서 멈추는지 몰랐다. step = 2 못 참는 것(cat·n) · 'next' · 3 동네 · 4 예산
   function ev(name, p) { if (typeof gtag === 'function') gtag('event', name, p || {}); }
   function toast(msg) {
     var el = document.createElement('div'); el.className = 'cf-toast'; el.textContent = msg;
@@ -261,12 +262,12 @@
     }
     if (d.open) { var n = +d.open; S.open = S.open === n ? 0 : n; ev('rec_step', { step: n }); render(true); return; }
     if (d.city) { S.city = d.city; advance(1); render(true); return; }
-    if (d.area !== undefined) { S.area = d.area; advance(3); render(true); saveUrl(); return; }
+    if (d.area !== undefined) { S.area = d.area; ev('rec_choose', { step: 3 }); advance(3); render(true); saveUrl(); return; }
     if (d.cat) {
       var i = S.sel.indexOf(d.cat);
       if (i >= 0) S.sel.splice(i, 1);
       else if (S.sel.length >= 3) { toast('3개까지 고를 수 있어요'); return; }
-      else S.sel.push(d.cat);
+      else { S.sel.push(d.cat); ev('rec_choose', { step: 2, cat: d.cat, n: S.sel.length }); }
       render(false); saveUrl(); return;
     }
     if (d.must) {
@@ -274,13 +275,13 @@
       if (j >= 0) S.no.splice(j, 1); else S.no.push(d.must);
       S.no = normNo(S.no); render(false); saveUrl(); return;
     }
-    if (d.next) { if (S.sel.length) { advance(2); render(true); } return; }
+    if (d.next) { if (S.sel.length) { ev('rec_choose', { step: 'next' }); advance(2); render(true); } return; }
     if (d.bw !== undefined) {
       var nbw = d.bw === '1';
       if (nbw !== S.bw) S.bud = null;   // 평일·주말 구간이 달라 고른 예산은 다시 고른다
       S.bw = nbw; render(false); return;
     }
-    if (d.bud !== undefined) { S.bud = d.bud; advance(4); render(true); saveUrl(); return; }
+    if (d.bud !== undefined) { S.bud = d.bud; ev('rec_choose', { step: 4 }); advance(4); render(true); saveUrl(); return; }
   }
 
   function mount(el) {

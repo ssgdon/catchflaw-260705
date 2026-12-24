@@ -47,6 +47,155 @@ $(function(){
     // 서버 렌더된 FAQ 미리보기 뱃지 채우기 (동적 시트 카드는 렌더 시 inline 처리)
     $('.rel-badge[data-d]').each(function(){ var s = window.CF_rel($(this).data('d')); if (s) $(this).text(s); });
 
+    // ───── 빌드가 넣은 글 줄이기 (2026-12-25 사용자 피드백) — 빌드 스크립트를 고치게 되면 그쪽으로 옮기고 이 블록은 지운다 ─────
+    //   ① 심각 리뷰 줄: '예약 전 꼭 확인하세요' 같은 권유 문구를 빼고 최대 2줄(기간 / 건수 묶음)  ② 항목 범례 안내문 3문장 → 1문장
+    //   ③ '같이 갈 사람에게 보내기' 버튼 삭제(공유는 헤더 아이콘)  ④ 제휴 고지·의견 남기기는 푸터로
+    (function(){
+        $('#detail .disappear a.ev-row .ev-txt').each(function(){
+            var $b = $(this).children('b'), head = this.firstChild;
+            if (!$b.length || !head || head.nodeType !== 3) return;
+            var $c = $('<span class="ev-cnt"></span>');
+            $b.each(function(i){ if (i) $c.append(' · '); $c.append($('<span class="nw"></span>').append(this)); });
+            $(this).empty().append($.trim(head.nodeValue) + ' ', $c);
+        });
+        var $n = $('#detail .stat-legend .note');
+        if ($n.length > 1) $n.first().remove();
+        $n.last().empty().attr('data-t', '벌레·곰팡이처럼 드문 문제는 리뷰 건수로 보여드려요');
+        $('#detail .who-share').remove();
+        var $f = $('#site-foot'), $e = $('#detail .det-end');
+        if ($f.length && $e.length) { $f.prepend($e.find('.de-fb')); $f.find('.foot-note').after($e.find('.de-disc')); $e.remove(); }
+    })();
+
+    // ───── 날짜별 1박 가격 (2026-12, PRICE-WEEKEND-DESIGN.md) ─────
+    //   자료 = data/pc/{pid}.json(구글 호텔 달력, 2인 1박 최저가). 분포·중간값은 앞쪽 90일(사이트 대표값과 같은 범위), 달력은 받은 날짜 전부.
+    //   '유난히 비싼 날' = 같은 요일 묶음(평일·금·토) 중간값의 2배를 넘는 밤. 파일이 없으면 섹션을 만들지 않는다
+    (function(){
+        var next = document.querySelector('#detail #sec-next, #detail #sec-who, #detail #hotel-faq, #detail #sec-rev');
+        if (!window.CF_PID || !next || !window.fetch) return;
+        var DAY = 86400000, WD = ['일','월','화','수','목','금','토'];
+        var G = [{k:'wd', t:'평일'}, {k:'fri', t:'금요일'}, {k:'sat', t:'토요일'}];
+        function med(a, q){   // 정렬된 배열의 q 분위(사이 값은 직선 보간)
+            var i = (a.length - 1) * q, f = Math.floor(i);
+            return a[f] + (a[Math.min(f + 1, a.length - 1)] - a[f]) * (i - f);
+        }
+        function man(v){ return Math.max(1, Math.round(v / 10000)); }
+        function rng(a, b){ a = man(a); b = man(b); return a === b ? '' : a + '~' + b + '만원'; }
+        // 비교해 볼 만한 호텔: 위치·같은 날 가격·급이 비슷한 곳(scripts/price_pages.py가 고른다). 빌드가 넣은 글자 행을 사진 행으로 바꾼다.
+        //   거리는 '이 호텔에서'가 기준 — 역 이름만으로는 가까운지 알 수 없다(2026-12-25 사용자 지적). 걸음 = 직선 × 1.3 ÷ 분속 67m
+        function similar(L, near){
+            var $n = $('#detail #sec-next'); if (!$n.length || L.length < 2) return;
+            function e(s){ return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+            $n.find('.head .desc').text(near ? '이 호텔과 위치·가격이 비슷한 곳이에요' : '이 호텔과 수준이 비슷한 곳이에요');
+            $n.find('.hrows').html(L.map(function(o){
+                var w = Math.max(1, Math.round(o.km * 1.3 / .067));
+                var far = o.km == null ? e(o.at) : '이 호텔에서 ' + (w <= 30 ? '<b>걸어서 약 ' + w + '분</b>' : '<b>' + o.km.toFixed(1) + 'km</b>');
+                var img = o.img ? '<img src="' + e(o.img) + '" alt="" width="96" height="96" loading="lazy" decoding="async">' : '';
+                return '<li class="hrow hrow--photo"><span class="hrow-photo">' + img + '</span>'
+                    + '<span class="hrow-body"><a class="hrow-name" href="../hotels/' + e(o.u) + '" data-ga="next_row">' + e(o.n) + '</a>'
+                    + '<span class="hrow-meta">' + [far, e(o.st)].filter(Boolean).map(function(t){ return '<span class="nw">' + t + '</span>'; }).join(' · ') + '</span>'
+                    + '<span class="hrow-meta">' + (o.pt ? '<span class="nw">' + e(o.pt).replace(/([\d.,~]+만원)/, '<b>$1</b>') + '</span> · ' : '') + '<span class="nw">실망 확률 <b>' + o.p + '%</b></span></span></span>'
+                    + '<button type="button" class="btn-gray btn-sm cmp-btn hrow-cmp" data-cmp-id="' + e(o.id) + '" data-cmp-name="' + e(o.n) + '" data-cmp-img="' + e(o.img) + '" data-cmp-self="' + e(window.CF_PID) + '" data-off="비교" data-on="담김" data-ga="next_compare" aria-label="' + e(o.n) + ' 비교 담기"><span class="cmp-ico"></span><span class="cmp-t">비교</span></button></li>';
+            }).join(''));
+            $n.children('.btn-gray').remove();   // 섹션 끝 버튼 하나로는 어느 호텔과 비교할지 고를 수 없다 → 행마다 '+ 비교'(js/compare.js 비교함)
+            if (window.CFCompare) CFCompare.render();
+        }
+        function grp(d){ var w = d.getUTCDay(); return w === 5 ? 'fri' : w === 6 ? 'sat' : 'wd'; }
+        function md(d){ return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일'; }
+        function times(r){ return r < 1.15 ? '' : r < 1.95 ? r.toFixed(1).replace('.0', '') + '배' : (Math.round(r * 2) / 2) + '배'; }
+
+        // 추천 자료가 없는 호텔은 빌드가 넣은 행을 그대로 둔다: 긴 밑줄 링크('이 호텔과 ○○ 나란히 비교하기') → 섹션 끝 전폭 회색 버튼(UI-STANDARDS §18-5)
+        $('#detail #sec-next .dn-foot a').attr('class', 'btn-gray btn-block').text('나란히 비교하기').unwrap();
+        fetch('/data/pc/' + window.CF_PID + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(D){
+            if (D && D.sim) similar(D.sim, D.near);
+            if (!D || !D.p) return;
+            var t0 = Date.parse(D.s + 'T00:00:00Z'), now = new Date();
+            var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            var days = D.p.map(function(v, i){ var d = new Date(t0 + i * DAY); return {d: d, v: v, g: grp(d), base: i < D.b}; });
+            G.forEach(function(g){
+                g.on = days.filter(function(x){ return x.base && x.v && x.g === g.k; });
+                var a = g.on.map(function(x){ return x.v; }).sort(function(p, q){ return p - q; });
+                if (a.length >= 3) { g.m = med(a, .5); g.q1 = med(a, .25); g.q3 = med(a, .75); }
+            });
+            var S = {}; G.forEach(function(g){ S[g.k] = g; });
+            if (!S.wd.m) return;
+            days.forEach(function(x){ x.hi = !!(x.v && S[x.g].m && x.v > 2 * S[x.g].m); });
+            var shown = G.filter(function(g){ return g.m; });
+            var left = days.filter(function(x){ return x.d.getTime() >= today; });
+            var his = left.filter(function(x){ return x.base && x.hi; });
+
+            // 한 줄 결론: 요일에 따라 얼마나 다른가. 배수만 보라(데이터 강조)
+            function x(r){ return '<b class="pcal-x-chart">' + r + '</b>'; }
+            function nw(s){ return '<span class="nw">' + s + '</span>'; }
+            var rf = S.fri.m ? times(S.fri.m / S.wd.m) : null, rs = S.sat.m ? times(S.sat.m / S.wd.m) : null, lead;
+            if (rs === null) lead = '평일은 보통 ' + x(man(S.wd.m) + '만원') + '이에요';
+            else if (!rs) lead = '토요일도 평일과 비슷한 값이에요';
+            else if (rf === null) lead = nw('토요일은 평일의') + ' ' + nw('약 ' + x(rs) + '예요');
+            else if (!rf) lead = nw('금요일은 평일과 비슷하고,') + ' ' + nw('토요일은 약 ' + x(rs) + '예요');
+            else lead = nw('평일보다 금요일은 약 ' + x(rf) + ',') + ' ' + nw('토요일은 약 ' + x(rs) + '예요');
+
+            // 요일별 띠: 회색 줄 = 전체 가격 폭(세 줄 같은 눈금) · 보라 띠 = 최저~최고 · 동그라미 = 보통(중간값) · 주황 점 = 유난히 비싼 날(띠에서 뺀다)
+            var all = []; shown.forEach(function(g){ g.on.forEach(function(d){ all.push(d.v); }); });
+            all.sort(function(p, q){ return p - q; });
+            var lo = all[0], span = Math.max(1, all[all.length - 1] - lo), mid = med(all, .5);
+            function px(v){ return ((v - lo) / span * 100).toFixed(2) + '%'; }
+            var rows = shown.map(function(g){
+                var n = g.on.filter(function(d){ return !d.hi; }).map(function(d){ return d.v; }), a = Math.min.apply(0, n), b = Math.max.apply(0, n);
+                var dots = g.on.filter(function(d){ return d.hi; }).map(function(d){ return '<i class="pcal-dot" style="left:' + px(d.v) + '"></i>'; }).join('');
+                return '<li class="pcal-row"><div class="pcal-rh"><span class="pcal-day">' + g.t + '</span><span class="pcal-rng">' + rng(a, b) + '</span>'
+                    + '<span class="pcal-val">보통 <b>' + man(g.m) + '만원</b></span></div>'
+                    + '<div class="pcal-track" aria-hidden="true"><span class="pcal-in"><i class="pcal-fill-chart" style="left:' + px(a) + ';right:calc(100% - ' + px(b) + ')"></i>'
+                    + dots + '<i class="pcal-knob-chart" style="left:' + px(g.m) + '"></i></span></div></li>';
+            }).join('');
+
+            // 유난히 비싼 날: 누르면 달력이 그 달로 간다(비싼 순 8일까지, 날짜순)
+            var top = his.slice().sort(function(p, q){ return q.v - p.v; }).slice(0, 8).sort(function(p, q){ return p.d - q.d; });
+            var hiHtml = !his.length ? '' : '<h3 class="pcal-h">유난히 비싼 날</h3><div class="pcal-his">' + top.map(function(d){
+                return '<button type="button" class="chip-go pcal-hi" data-day="' + d.d.toISOString().slice(0, 10) + '" data-ga="price_cal_hi"><i class="sdot is-warning"></i>'
+                    + (d.d.getUTCMonth() + 1) + '/' + d.d.getUTCDate() + '(' + WD[d.d.getUTCDay()] + ') <b>' + man(d.v) + '만원</b></button>'; }).join('') + '</div>';
+
+            var ob = new Date(D.o + 'T00:00:00Z');
+            var $s = $('<div class="sect pcal" id="sec-price"><div class="head"><h2 class="title">날짜별 1박 가격</h2>'
+                + '<div class="desc">' + nw(md(ob) + ' 조회 · 2인 1박 최저가') + ' · ' + nw('바뀔 수 있어요') + '</div></div>'
+                + '<p class="pcal-lead">' + lead + '</p><ul class="pcal-rows">' + rows + '</ul>' + hiHtml + '<div class="pcal-cal"></div></div>');
+            $s.insertBefore(next);
+
+            // 달력: 이번 달부터 받은 날짜 끝까지 한 달씩. 칸 배경 = 이 호텔 석 달 중간값과의 차이(싸면 파랑 · 비슷하면 옅은 회색 · 비싸면 주황, 차이가 클수록 진하게)
+            function heat(v){
+                var r = Math.log(v / mid), up = r > 0, k = Math.min(1, Math.abs(r) / Math.log(up ? 2.5 : 1.5));
+                return k < .15 ? '' : CF.rgba(up ? '--warning' : '--safe', +(.08 + k * (up ? .5 : .3)).toFixed(2));
+            }
+            var months = [], by = {};
+            left.forEach(function(d){ var m = d.d.toISOString().slice(0, 7); if (!by[m]) { by[m] = []; months.push(m); } by[m].push(d); });
+            months = months.filter(function(m){ return by[m].some(function(d){ return d.v; }); });
+            if (!months.length) return;
+            var mi = months.length > 1 && by[months[0]].length < 8 ? 1 : 0, $c = $s.find('.pcal-cal');   // 월말이면 다음 달부터 보여 준다
+            function cal(pick){
+                var m = months[mi], y = +m.slice(0, 4), mo = +m.slice(5), pad = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay();
+                var n = new Date(Date.UTC(y, mo, 0)).getUTCDate(), at = {}, h = '', i;
+                by[m].forEach(function(d){ at[d.d.getUTCDate()] = d; });
+                for (i = 0; i < pad; i++) h += '<td></td>';
+                for (i = 1; i <= n; i++) {
+                    if (i > 1 && (pad + i - 1) % 7 === 0) h += '</tr><tr>';
+                    var v = at[i] && at[i].v, bg = v ? heat(v) : '';
+                    h += '<td class="pcal-c' + (v ? (at[i].hi ? ' is-hi' : '') : ' is-none') + (pick === i ? ' is-pick' : '') + '"' + (bg ? ' style="background-color:' + bg + '"' : '') + '><span class="pcal-n">' + i + '</span>'
+                        + '<span class="pcal-v' + (v >= 995000 ? ' is-long' : '') + '">' + (v ? man(v) + '<small>만</small>' : '–') + '</span></td>';
+                }
+                for (i = (pad + n) % 7; i && i < 7; i++) h += '<td></td>';
+                $c.html('<div class="pcal-nav"><h3 class="pcal-m" aria-live="polite">' + y + '년 ' + mo + '월</h3>'
+                    + '<button type="button" class="pcal-mv" data-mv="-1" data-ga="price_cal_prev" aria-label="이전 달"' + (mi ? '' : ' disabled') + '></button>'
+                    + '<button type="button" class="pcal-mv is-next" data-mv="1" data-ga="price_cal_next" aria-label="다음 달"' + (mi < months.length - 1 ? '' : ' disabled') + '></button></div>'
+                    + '<table class="pcal-t"><thead><tr>' + WD.map(function(w){ return '<th scope="col">' + w + '</th>'; }).join('') + '</tr></thead><tbody><tr>' + h + '</tr></tbody></table>'
+                    + '<div class="pcal-scale"><span>싼 날</span><i class="pcal-bar" style="background-image:linear-gradient(90deg,' + CF.rgba('--safe', .5) + ',' + CF.tok('--surface') + ',' + CF.rgba('--warning', .7) + ')"></i><span>비싼 날</span></div>');
+            }
+            cal();
+            $c.on('click', '.pcal-mv', function(){ var d = +this.getAttribute('data-mv'); mi = Math.max(0, Math.min(months.length - 1, mi + d)); cal(); $c.find('.pcal-mv').eq(d > 0 ? 1 : 0).focus(); });
+            $s.on('click', '.pcal-hi', function(){ var d = this.getAttribute('data-day'), k = months.indexOf(d.slice(0, 7)); if (k < 0) return; mi = k; cal(+d.slice(8)); });
+
+            // 첫 화면 '1박 가격' 줄과 가격 기준 시트에서 이 섹션으로
+            $('#detail .info-price .ip-h').after('<a class="pcal-go" href="#sec-price" data-ga="price_cal_go">날짜별로 보기</a>');
+        }).catch(function(){});
+    })();
+
     // ───── 리뷰 근거 시트 (v3 §5-8 ①: A 페이지 시트 · H1 '청결 리뷰 11건' · PC 1032 2단, ←/→ 항목 이동) ─────
     //   모드 3개: is-cat(항목·소분류 칩) · is-dis(실망 리뷰 모아보기, PC 780) · is-faq(실전정보 근거, H3 질문 2줄, PC 780)
     //   열기·닫기·뒤로가기·ESC·포커스는 CF.sheet(js/backnav.js). 정렬 데이터 = 심각도 > 최신순

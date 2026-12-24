@@ -35,6 +35,11 @@
   gtag('config', 'G-4M1BGXJZYQ', cfIn ? {traffic_type: 'internal'} : {});
   window.clarity = window.clarity || function(){(window.clarity.q = window.clarity.q || []).push(arguments);};
   if (cfIn) clarity('set', 'traffic', 'internal');
+  var cfApp = (navigator.userAgent.match(/KAKAOTALK| Line\/|BAND\//i) || [''])[0].toLowerCase().replace(/[^a-z]/g, '');
+  if (cfApp) {
+    clarity('set', 'inapp', cfApp);
+    try { if (!sessionStorage.getItem('cf_inapp')) { sessionStorage.setItem('cf_inapp', '1'); gtag('event', 'inapp_' + cfApp); } } catch (e) {}
+  }
   (function(f){
     if (f.fbq) return;
     var n = f.fbq = function(){ n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
@@ -65,9 +70,9 @@
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
     <link rel="apple-touch-icon" href="img/favicon.svg">
     <script>(function(){var u="css/fonts.css?v=e17eafa9c4",K="cf_fonts",ok=false;try{ok=localStorage.getItem(K)==="1";}catch(e){}function mark(){try{localStorage.setItem(K,"1");}catch(e){}}function add(b){var c=document.createElement("link");c.rel="preconnect";c.href="https://cdn.jsdelivr.net";c.crossOrigin="";document.head.appendChild(c);var l=document.createElement("link");l.rel="stylesheet";l.href=u;if(b)l.setAttribute("blocking","render");if(!b)l.onload=function(){setTimeout(function(){if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mark);else mark();},100);};document.head.appendChild(l);}if(ok)add(true);else window.addEventListener("load",function(){add(false);});})();</script>
-    <link rel="stylesheet" href="css/site.css?v=753ff56aeb">
-    <link rel="stylesheet" href="css/pc.css?v=ffe7a852ee" media="(min-width:770px)">
-    <script>window.CF_BUILD='1794615934';window.CF_IMGV='757efe2127';window.$=window.jQuery=function(f){(window.__cfq=window.__cfq||[]).push(f);};</script>
+    <link rel="stylesheet" href="css/site.css?v=7ba6a4b89a">
+    <link rel="stylesheet" href="css/pc.css?v=65b429e825" media="(min-width:770px)">
+    <script>window.CF_BUILD='1798127074';window.CF_IMGV='757efe2127';window.$=window.jQuery=function(f){(window.__cfq=window.__cfq||[]).push(f);};</script>
     <script src="js/backnav.js?v=d7c70f42cf"></script>
     <script src="js/common.js?v=c8b1cf2e25" defer></script>
     <script src="js/vendor/jquery-3.7.1.min.js?v=c9a1b0aa01"></script>
@@ -75,7 +80,7 @@
     <script src="js/swiper.js?v=dd4ed59c1f" defer></script>
     <script>window.CF_SB={url:'https://iixztaazwpjvxnpgegod.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpeHp0YWF6d3BqdnhucGdlZ29kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk3NTM2MzQsImV4cCI6MjA4NTMyOTYzNH0.SJSDMieyC7CLMowW04ArmFcaQxGhG2gzPi5b3FQzpmg'};window.CF_PRICE_BANDS={"wd": [["b1", "10만원 미만"], ["b2", "10~15만원"], ["b3", "15~20만원"], ["b4", "20만원 이상"]], "we": [["w1", "30만원 미만"], ["w2", "30~40만원"], ["w3", "40~50만원"], ["w4", "50만원 이상"]]};window.CF_AREAS=[{"code": "hakata", "ko": "하카타역", "lat": 33.5897, "lng": 130.4207, "r": 1.3}, {"code": "tenjin", "ko": "텐진", "lat": 33.5914, "lng": 130.3986, "r": 1.2}, {"code": "nakasu", "ko": "나카스·캐널시티", "lat": 33.593, "lng": 130.4085, "r": 1.0}, {"code": "gion", "ko": "기온·오호리", "lat": 33.5915, "lng": 130.412, "r": 1.0}];window.CAT_KO={"청결": "청결", "냄새": "냄새", "소음": "소음", "객실": "객실", "직원": "직원", "위치": "위치", "안전": "안전"};</script>
     <script src="js/engage.js?v=a880b10df5" defer></script>
-    <script src="js/recommend.js?v=2ceaba72e0"></script>
+    <script src="js/recommend.js?v=b4c063b578"></script>
 </head>
 <body data-page="search">
 <div id="wrapper">
@@ -158,11 +163,11 @@
             <button type="button" class="map-toggle" id="map-toggle" aria-pressed="false"><svg class="mt-ic mt-ic-map" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 3.5 5.5 2l5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5V3.5ZM5.5 2v10.5M10.5 3.5V14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="mt-ic mt-ic-list" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="mt-t">지도</span></button>
         </section>
     </main>
-    <script src="./js/compare.js?v=e2488c4a31" data-root="./"></script>
+    <script src="./js/compare.js?v=1adc640aad" data-root="./"></script>
 
-    <script src="./data/index.js?v=1794615934"></script>
-    <script src="./data/search_index.js?v=1794615934"></script>   <!-- 동기: ?q= 첫 검색이 인덱스보다 먼저 돌면 이름 부분 문자열로만 찾던 문제(2026-11-04 SEARCH-2611) -->
-    <script src="./js/search-ac.js?v=8ac324517a"></script>
+    <script src="./data/index.js?v=1798127074"></script>
+    <script src="./data/search_index.js?v=1798127074"></script>   <!-- 동기: ?q= 첫 검색이 인덱스보다 먼저 돌면 이름 부분 문자열로만 찾던 문제(2026-11-04 SEARCH-2611) -->
+    <script src="./js/search-ac.js?v=55e4b54863"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
     (function(){
@@ -444,32 +449,62 @@
         emptyView('아직 ' + CITY_KO + '만 지원해요', '‘' + esc(q) + '’ 지역은 준비 중이에요. ' + CITY_KO + ' 호텔부터 둘러보세요.', '',
             '<a class="btn-line btn-sm" href="./search">' + CITY_KO + ' 호텔 둘러보기</a>', 'wave');
     }
-    function sugList(hs){   // '혹시 이 호텔인가요?' 컴팩트 행 — data-id는 고른 호텔을 GA4 search_resolved로 남겨 별칭 학습에 쓴다(pipeline/search_learn.py)
-        return hs.length ? '<div class="es-sug"><div class="es-sug-t">혹시 이 호텔인가요?</div><ul class="cp-list">' + hs.map(function(h){
+    function sugList(hs, alt){   // '혹시 이 호텔인가요?' 컴팩트 행 — data-id는 고른 호텔을 GA4 search_resolved로 남겨 별칭 학습에 쓴다(pipeline/search_learn.py). alt = 다른 제목(대신 볼 호텔 — 같은 호텔이 아니라 학습에서 뺀다)
+        return hs.length ? '<div class="es-sug"' + (alt ? ' data-alt="1"' : '') + '><div class="es-sug-t">' + (alt || '혹시 이 호텔인가요?') + '</div><ul class="cp-list">' + hs.map(function(h){
             return '<li><a class="cp-item" data-id="' + esc(h.id) + '" href="' + hurl(h) + '"><span class="cp-img"><img src="' + imgSrc(h) + '" alt="" loading="lazy"></span>'
                 + '<span class="cp-info"><span class="cp-nm">' + esc(h.name) + '</span><span class="cp-meta">' + [h.ar, bandText(h)].filter(Boolean).join(' · ') + '</span></span></a></li>'; }).join('') + '</ul></div>' : '';
     }
     // 사이트 안에서 못 찾으면 구글 장소 검색으로 한 번 더 (SEARCH-2611, functions/api/find.js). 키가 없거나 실패하면 화면은 그대로
     var remotePlace = null;   // 우리 목록에 없는 호텔(구글 장소) — '분석 요청하기'가 이름·장소 ID를 같이 보낸다
-    function askRemote(q, sug, rm){
-        if (!window.CFAutocomplete || !window.CFAutocomplete.remote) return;
+    var REQ_BTN = '<button type="button" class="btn-ink btn-sm" id="req-analysis">분석 요청하기</button>';
+    function notFound(q, sug, rm){
+        emptyView('‘' + esc(q) + '’ 호텔을 찾지 못했어요', sug.length ? '' : '아직 분석하지 않은 호텔일 수 있어요. 요청해 주시면 확인할게요.', sugList(sug), REQ_BTN + rm);
+    }
+    function nearHotels(p){   // 미등록 호텔에서 700m 안의 분석된 호텔(가까운 순) — 막다른 화면 대신 볼 것을 준다
+        if (!p || p.lat == null) return [];
+        return HOTELS.filter(function(h){ return h.lat != null && h.p != null; }).map(function(h){ return [km(+p.lat, +p.lng, +h.lat, +h.lng), h]; })
+            .filter(function(x){ return x[0] <= 0.7; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; });
+    }
+    /* 구글 장소 검색 결과로 마무리 (2026-11-22 검색 실패 원인 분석)
+       ① 구글 1순위가 우리 호텔 → 그대로 검색 결과로 보여 준다(예전엔 '찾지 못했어요' 아래 '혹시'로만) + search_remote_hit(별칭 학습 재료, 실패로 안 센다)
+       ② 1순위가 우리 목록에 없는 호텔 → '아직 분석하지 않은 호텔' + 같은 브랜드·가까운 분석된 호텔 + search_unlisted(장소 ID — 편입 후보, pipeline/search_learn.py)
+       ③ 구글도 모름 → '찾지 못했어요'.  결과 없음(search_no_result)은 ②③에서만 남긴다 — 구글 답을 기다린 뒤라 ①을 실패로 세지 않는다. log = 이번 검색어를 처음 잴 때만 */
+    function askRemote(q, sug, rm, log){
+        var miss = function(place){
+            if (!log) return;
+            ga('search_no_result', {search_term: q});
+            if (place) ga('search_unlisted', {search_term: q, link_url: 'https://www.google.com/maps/place/?q=place_id:' + place.id});
+        };
+        if (!window.CFAutocomplete || !window.CFAutocomplete.remote) { miss(); notFound(q, sug, rm); return; }
         window.CFAutocomplete.remote(q).then(function(res){
-            if (!res || $q.val().trim() !== q) return;
+            var stale = $q.val().trim() !== q;
+            if (!res || res.url) { miss(); if (!stale) notFound(q, sug, rm); return; }
             var byId = {}; HOTELS.forEach(function(h){ byId[h.id] = h; });
             var ours = res.ours.map(function(x){ return byId[x.id]; }).filter(Boolean);
             ga('search_remote', {search_term: q, results: ours.length, other: res.other.length});
-            if (ours.length) {
-                var seen = {}, hs = ours.concat(sug).filter(function(h){ if (seen[h.id]) return false; seen[h.id] = 1; return true; }).slice(0, 3);
-                emptyView('‘' + esc(q) + '’ 호텔을 찾지 못했어요', '', sugList(hs), '<button type="button" class="btn-ink btn-sm" id="req-analysis">분석 요청하기</button>' + rm);
+            if (ours.length && res.first === 'ours') {
+                if (log) ga('search_remote_hit', {search_term: q, link_url: '/hotels/' + ours[0].id});
+                if (stale) return;
+                $notice.hide().empty(); baseList = ours;
+                if (mapOpen) drawMap(ours, true);
+                renderVisible();
             } else if (res.other.length) {
+                miss(res.other[0]);
+                if (stale) return;
                 remotePlace = res.other[0];
                 var nm = remotePlace.name, lc = nm.charCodeAt(nm.length - 1), eun = (lc >= 0xAC00 && lc <= 0xD7A3 && (lc - 0xAC00) % 28) ? '은' : '는';   // 받침 있으면 '은'
-                emptyView('‘' + esc(nm) + '’' + eun + ' 아직 분석하지 않은 호텔이에요', '요청해 주시면 리뷰를 분석해서 올려 드릴게요.', sugList(sug),
-                    '<button type="button" class="btn-ink btn-sm" id="req-analysis">분석 요청하기</button>' + rm);
+                var seen = {}, alt = ours.concat(nearHotels(remotePlace)).filter(function(h){ if (seen[h.id]) return false; seen[h.id] = 1; return true; }).slice(0, 3);
+                emptyView('‘' + esc(nm) + '’' + eun + ' 아직 분석하지 않은 호텔이에요', '요청해 주시면 리뷰를 분석해서 올려 드릴게요.',
+                    alt.length ? sugList(alt, '가까운 곳의 분석된 호텔') : sugList(sug), REQ_BTN + rm);
+            } else {
+                miss();
+                if (stale) return;
+                var s2 = {}, hs = ours.concat(sug).filter(function(h){ if (s2[h.id]) return false; s2[h.id] = 1; return true; }).slice(0, 3);
+                notFound(q, hs, rm);
             }
         });
     }
-    function noResult(q){   // 이름이 안 맞음 → '혹시 이 호텔인가요?' 비슷한 이름 + 분석 요청 / 조건 때문에 안 보이면 조건 빼기 칩
+    function noResult(q, log){   // 이름이 안 맞음 → '혹시 이 호텔인가요?' 비슷한 이름 + 분석 요청 / 조건 때문에 안 보이면 조건 빼기 칩
         var ids = {}, all = q ? matchQ(HOTELS, q) : HOTELS;
         var sug = [];
         if (q && !all.length && window.CFAutocomplete && window.CFAutocomplete.suggest) {
@@ -481,9 +516,8 @@
             emptyView('조건에 맞는 ‘' + esc(q) + '’ 호텔이 없어요', '', '', rm);
         } else if (q) {
             remotePlace = null;
-            emptyView('‘' + esc(q) + '’ 호텔을 찾지 못했어요', sug.length ? '' : '아직 분석하지 않은 호텔일 수 있어요. 요청해 주시면 확인할게요.', sugList(sug),
-                '<button type="button" class="btn-ink btn-sm" id="req-analysis">분석 요청하기</button>' + rm);
-            askRemote(q, sug, rm);
+            if (window.CFAutocomplete && window.CFAutocomplete.remote) emptyView('‘' + esc(q) + '’ 호텔을 찾고 있어요', '', sugList(sug), rm);   // 구글 장소 검색 답을 기다리는 동안(최대 6초)
+            askRemote(q, sug, rm, log);
         } else {
             emptyView('조건에 맞는 호텔이 없어요', '아래 조건을 빼면 더 보여요.', '', rm);
         }
@@ -496,24 +530,27 @@
             window.CFAutocomplete.resolveLink(q0).then(function(r){ if (r.hit) location.href = hurl(r.hit); });   // 공유 짧은 링크는 /api/find가 풀어 준다
             return;
         }
-        var q = q0, pool = HOTELS.filter(function(h){ return passFilters(h); }), list = pool, suggested = false;
+        var q = q0, pool = HOTELS.filter(function(h){ return passFilters(h); }), list = pool;
         $notice.hide().empty();
         if (q) {
-            list = matchQ(pool, q);
+            // 검색어가 통째로 다른 도시 이름('도쿄')이면 호텔 이름과 맞춰 보지 않는다 — 도쿄가 '도요 호텔'·'도큐'에 붙었다(2026-11-22)
+            var nq0 = norm(q.replace(/호텔|숙소|여행|hotels?/gi, '')), cityOnly = !!nq0 && OTHER.some(function(k){ return norm(k) === nq0; });
+            list = cityOnly ? [] : matchQ(pool, q);
             // 조건 검색어('방음 좋은 숙소') — 어느 호텔 이름과도 안 맞을 때만 필터·정렬로 바꾼다(2026-11-07, search-ac.js intent)
-            var it = (!list.length && window.CFAutocomplete && window.CFAutocomplete.intent && !matchQ(HOTELS, q).length) ? window.CFAutocomplete.intent(q) : null;
+            var it = (!list.length && !cityOnly && window.CFAutocomplete && window.CFAutocomplete.intent && !matchQ(HOTELS, q).length) ? window.CFAutocomplete.intent(q) : null;
             if (it) { applyIntent(q, it); return; }
-            // 매칭 0건일 때만 측정·안내 (§7-d). 비슷한 이름은 '혹시 이 호텔인가요?'로
-            if (q !== lastQ) {
-                var sIds = {}; if (!list.length && window.CFAutocomplete && window.CFAutocomplete.suggest) window.CFAutocomplete.suggest(q, 3).forEach(function(it){ sIds[it.id] = 1; });
-                suggested = !list.length && HOTELS.some(function(h){ return sIds[h.id]; });
-                ga('search', {search_term: q, results: suggested ? 0 : list.length});
-                if (!list.length || suggested) ga('search_no_result', {search_term: q});
+            // 결과 없음(search_no_result)은 '호텔 이름인데 못 보여 줌'만 센다(2026-11-22): 다른 도시 → search_other_city, 조건 때문에 빠짐 → search_filtered,
+            // 나머지는 구글 장소 검색 답을 본 뒤 askRemote가 남긴다(우리 호텔을 찾아 주면 실패가 아니다)
+            var fresh = q !== lastQ, city = !list.length && (cityOnly || isOtherCity(q));
+            if (fresh) {
+                ga('search', {search_term: q, results: list.length});
+                if (city) ga('search_other_city', {search_term: q});
+                else if (!list.length && matchQ(HOTELS, q).length) ga('search_filtered', {search_term: q});
             }
             lastQ = q;
             if (!list.length) {
                 baseList = [];
-                if (isOtherCity(q)) unsupported(q); else noResult(q);
+                if (city) unsupported(q); else noResult(q, fresh && !matchQ(HOTELS, q).length);
                 if (mapOpen) { drawMap(pool, true); }
                 return;
             }
@@ -532,7 +569,8 @@
             emptyView('‘' + esc(nm) + '’ 분석을 요청했어요', '분석이 끝나면 사이트에 올라와요. 그동안 다른 호텔을 둘러보세요.', '',
                 '<a class="btn-line btn-sm" href="./search">' + CITY_KO + ' 호텔 둘러보기</a>', 'jump');
     });
-    $notice.on('click', '.es-sug .cp-item', function(){   // 검색어 → 고른 호텔 (별칭 학습 재료)
+    $notice.on('click', '.es-sug .cp-item', function(){   // 검색어 → 고른 호텔 (별칭 학습 재료). '가까운 곳의 분석된 호텔'은 다른 호텔이라 뺀다
+        if ($(this).closest('[data-alt]').length) { ga('search_alt_click', {search_term: $q.val().trim()}); return; }
         ga('search_resolved', {search_term: $q.val().trim(), link_url: '/hotels/' + $(this).data('id')});
     });
     $notice.on('click', '[data-rm]', function(){

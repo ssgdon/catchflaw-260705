@@ -179,8 +179,9 @@
   // 광고 유입 세션은 VM 집계가 모든 숫자에서 뺀다(admin_export PAID_RX, 2026-11-11) — 뺀 건수를 적어 GA 화면과 왜 다른지 알린다.
   // paid 칸이 없는 옛 판(?day=)은 빼지 않은 숫자라 아무 말도 붙이지 않는다.
   function paidNote(g) {
-    var p = g && g.paid;
-    return !p ? '' : p.sessions ? '광고 유입 ' + num(p.sessions) + '세션 제외' : '광고 유입 제외';
+    var p = g && g.paid, b = g && g.bot;   // bot = 봇으로 보이는 방문(admin_export BOT_RULES, 2026-12-24)
+    var t = !p ? '' : p.sessions ? '광고 유입 ' + num(p.sessions) + '세션 제외' : '광고 유입 제외';
+    return t + (b && b.sessions ? (t ? ' · ' : '') + '봇 ' + num(b.sessions) + '세션 제외' : '');
   }
   var TONE_TXT = { danger: '문제', warning: '살펴보기', safe: '좋아요', '': '참고' };
   var TONE_ORD = { danger: 0, warning: 1, safe: 2, '': 3 };

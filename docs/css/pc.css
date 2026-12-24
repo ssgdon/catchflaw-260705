@@ -288,6 +288,8 @@
     /* 한 줄 호텔 행 .hrow(SEO-CRAWL §3-1): 이름 왼쪽 · 메타 오른쪽 한 줄 — 메타가 안 들어가면 줄을 바꿔 2줄 유지 */
     .hrow{flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:space-between;column-gap:var(--sp-6);}
     .hrow-meta{white-space:nowrap;}
+    .hrow--photo{grid-template-columns:96px 1fr auto;align-items:center;column-gap:var(--sp-5);}   /* 상세 '비교해 볼 만한 호텔': 사진 · 글 · '+ 비교' 한 줄(2026-12) */
+    .hrow--photo .hrow-photo{grid-row:auto;}
 
     /* 관리자 /admin/ (ADMIN-DESIGN §1, 2026-11-05 카드형) — PC 틀 1120 · 카드 4열(지표 6개는 3열) · 인사이트 2열(현황 3열) · 섹션 2개 나란히(.ad-cols) · 그래프 280 · 이름-값 2열 */
     #admin{max-width:var(--pc-max);margin:0 auto;padding:var(--sp-8) var(--pc-x) var(--sp-12);}
