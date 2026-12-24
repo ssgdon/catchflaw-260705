@@ -47,6 +47,25 @@ $(function(){
     // 서버 렌더된 FAQ 미리보기 뱃지 채우기 (동적 시트 카드는 렌더 시 inline 처리)
     $('.rel-badge[data-d]').each(function(){ var s = window.CF_rel($(this).data('d')); if (s) $(this).text(s); });
 
+    // ───── 빌드가 넣은 글 줄이기 (2026-12-25 사용자 피드백) — 빌드 스크립트를 고치게 되면 그쪽으로 옮기고 이 블록은 지운다 ─────
+    //   ① 심각 리뷰 줄: '예약 전 꼭 확인하세요' 같은 권유 문구를 빼고 최대 2줄(기간 / 건수 묶음)  ② 항목 범례 안내문 3문장 → 1문장
+    //   ③ '같이 갈 사람에게 보내기' 버튼 삭제(공유는 헤더 아이콘)  ④ 제휴 고지·의견 남기기는 푸터로
+    (function(){
+        $('#detail .disappear a.ev-row .ev-txt').each(function(){
+            var $b = $(this).children('b'), head = this.firstChild;
+            if (!$b.length || !head || head.nodeType !== 3) return;
+            var $c = $('<span class="ev-cnt"></span>');
+            $b.each(function(i){ if (i) $c.append(' · '); $c.append($('<span class="nw"></span>').append(this)); });
+            $(this).empty().append($.trim(head.nodeValue) + ' ', $c);
+        });
+        var $n = $('#detail .stat-legend .note');
+        if ($n.length > 1) $n.first().remove();
+        $n.last().empty().attr('data-t', '벌레·곰팡이처럼 드문 문제는 리뷰 건수로 보여드려요');
+        $('#detail .who-share').remove();
+        var $f = $('#site-foot'), $e = $('#detail .det-end');
+        if ($f.length && $e.length) { $f.prepend($e.find('.de-fb')); $f.find('.foot-note').after($e.find('.de-disc')); $e.remove(); }
+    })();
+
     // ───── 날짜별 1박 가격 (2026-12, PRICE-WEEKEND-DESIGN.md) ─────
     //   자료 = data/pc/{pid}.json(구글 호텔 달력, 2인 1박 최저가). 분포·중간값은 앞쪽 90일(사이트 대표값과 같은 범위), 달력은 받은 날짜 전부.
     //   '유난히 비싼 날' = 같은 요일 묶음(평일·금·토) 중간값의 2배를 넘는 밤. 파일이 없으면 섹션을 만들지 않는다

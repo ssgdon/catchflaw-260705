@@ -53,7 +53,7 @@ h1,h2,h3,.title,.tit,.hub-h1,.hub-h2{letter-spacing:var(--ls-text);}
 #detail .glance .gl-h{margin-bottom:var(--sp-1);font-size:var(--fs-h3);line-height:var(--lh-title);font-weight:var(--fw-bold);letter-spacing:var(--ls-title);color:var(--ink);}   /* '걸리는 점·괜찮은 점' 18/700(2026-10-10: 14 회색이라 안 보였음) */
 #detail .glance .gl-rare{margin-top:var(--sp-6);}
 #detail .glance .gl-rs{margin:0;font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);}
-#detail .glance .gl-rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--sp-3) 0 0;padding:0;list-style:none;border-top:1px solid var(--line);}   /* 2×2 칸, 선으로만 나눔(상자 없음) */
+#detail .glance .gl-rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;margin:var(--sp-3) 0 0;padding:0;list-style:none;border-top:1px solid var(--line);}   /* 2×2 칸, 선으로만 나눔(상자 없음). 위 행이 커지면 아래 행도 같은 높이(1fr) */
 #detail .glance .gl-rg li{display:flex;border-bottom:1px solid var(--line);}
 #detail .glance .gl-rg li:nth-child(odd){border-right:1px solid var(--line);}
 #detail .glance .gl-rg li > b,#detail .glance .gl-rg li > span,#detail .glance .gl-rv > b,#detail .glance .gl-rv > span{display:block;}
@@ -97,6 +97,7 @@ h1,h2,h3,.title,.tit,.hub-h1,.hub-h2{letter-spacing:var(--ls-text);}
 #detail .disappear .head .vh{line-height:var(--lh-title);font-size:var(--fs-h2);font-weight:var(--fw-bold);letter-spacing:var(--ls-title);}
 #detail .disappear .head .v-sub{margin-top:var(--sp-2);color:var(--ink-3);}
 #detail .disappear .ev-row b{font-weight:var(--fw-semi);}
+#detail .disappear .ev-txt .ev-cnt{display:inline-block;}   /* 심각 건수 묶음: 첫 줄에 다 못 들어가면 통째로 둘째 줄로 → 최대 2줄, 줄 끝에 '·'가 매달리지 않는다 */
 #detail .disappear .ev-txt .ev-sub{display:block;margin-top:2px;font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);}
 /* 실망 확률 눈금 줄(2026-10-10): 회색 줄 + 0→점 판정색 채움 + 점 위 '이 호텔' + 평균 눈금. 비교 가격 그래프와 같은 모양 */
 #detail .gline{margin-top:var(--sp-2);}
@@ -1218,6 +1219,11 @@ body[data-page=compare] .det-header{position:static;}   /* 고정 머리 하나�
 #detail .det-end p{margin:0;font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);word-break:keep-all;}
 #detail .det-end .de-disc + .de-fb{margin-top:var(--sp-2);}
 #detail .det-end .btn-text{vertical-align:baseline;}
+/* 2026-12-25: 두 문장은 js/detail-page.js가 푸터로 옮긴다(본문 끝에선 좌우 여백이 없어 화면 끝에 붙어 보였다) */
+#site-foot .de-fb,#site-foot .de-disc{margin:0;font-size:var(--fs-meta);line-height:var(--lh-body);color:var(--ink-3);word-break:keep-all;}
+#site-foot .de-fb{margin-bottom:var(--sp-4);}
+#site-foot .de-disc{margin-top:var(--sp-2);}
+#site-foot .de-fb .btn-text{vertical-align:baseline;}
 /* UX-2611 C: 실전정보 안 '위치' 블록(주소·역·지도) + '리뷰 수치' 접힘 */
 #detail .faq-loc{margin-top:var(--sp-6);}
 #detail .faq-loc .faq-loc-h{margin:0 0 var(--sp-2);font-size:var(--fs-h3);line-height:var(--lh-title);font-weight:var(--fw-bold);color:var(--ink);}
