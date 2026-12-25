@@ -95,6 +95,12 @@ def apply_faq(faq, pid_of):
     return n
 
 
+def shown_photos(slug, urls):
+    """구글 지도 사진 주소에서 보이면 안 되는 번호(hide_photos)를 뺀 것."""
+    hide = set((data()['hotels'].get(slug) or {}).get('hide_photos') or [])
+    return [u for i, u in enumerate(urls) if i not in hide]
+
+
 def notice(slug, today=None):
     return hotel_guide.notice_html((data()['hotels'].get(slug) or {}).get('notice'), today)
 

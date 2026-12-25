@@ -3180,7 +3180,7 @@ def korean_card(kr, h, kr_rank_pct=None, kr_dist=None, per='최근 1년'):
 def gallery_pics(meta):
     """상세 맨 위 사진 [{u 주소, cap 설명, by 출처}]. 영상을 만든 호텔은 고른 손님 사진까지(hotel_guide.gallery), 나머지는 구글 지도 사진 그대로."""
     g = meta.get('r2_imgs') or []
-    return hotel_guide.gallery(SLUG.get(meta.get('place_id')), g) or [{'u': u, 'cap': '', 'by': ''} for u in g]
+    return hotel_guide.gallery(SLUG.get(meta.get('place_id')), g) or [{'u': u, 'cap': '', 'by': ''} for u in hotel_facts.shown_photos(SLUG.get(meta.get('place_id')), g)]
 
 
 def pc_gallery_html(meta, name, fallback):
@@ -3249,7 +3249,7 @@ def jsonld_detail(pid, meta, page_title=''):
         'name': meta['title'], 'url': url, 'address': addr,
     }
     if meta.get('sub_title'): hotel['alternateName'] = meta['sub_title']   # 일본어 공식명 — 엔터티 대조
-    imgs = (meta.get('r2_imgs') or [])[:3] or ([meta['r2_img']] if meta.get('r2_img') else
+    imgs = hotel_facts.shown_photos(SLUG.get(pid), meta.get('r2_imgs') or [])[:3] or ([meta['r2_img']] if meta.get('r2_img') else
             ([f'{BASE}/img/hotels/{pid}.jpg'] if meta.get('local_img') else []))
     if imgs: hotel['image'] = imgs if len(imgs) > 1 else imgs[0]
     lat, lng = num(meta.get('latitude')), num(meta.get('longitude'))
