@@ -5,7 +5,7 @@
 
 호텔 편 = 그 호텔 상세 '묵기 전에 알아 둘 것' 맨 위(scripts/hotel_guides.json), 테마편 = scripts/videos.json의 pages에 적은 화면.
 다른 세션과 부딪치지 않게 최신 origin/main으로 임시 worktree를 만들어 거기서 하고 끝나면 지운다. 실패하면 아무것도 올리지 않고 0이 아닌 값으로 끝난다.
-배포 기록(scripts/changes.json)에도 한 줄 적는다. 상세 페이지가 줄거나 사진이 줄거나 그 호텔의 실망 확률이 달라지면 올리지 않는다.
+배포 기록(scripts/changes.json)에도 한 줄 적는다. 상세 페이지나 사진이 줄거나 어느 호텔이든 실망 확률이 달라지면 올리지 않는다(자료 = 메인 폴더 data-src, 마지막 배포에 쓴 것).
 비공개·예약 영상은 거절하고, 이미 사이트에 나와 있으면 아무것도 하지 않는다. 비용·유튜브 쪽 변경 없음."""
 import json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
@@ -145,8 +145,9 @@ def main(ep, url, dry):
                 raise SystemExit(f'빌드한 {p}에 영상이 없어요 — 배포하지 않았어요')
         after = pages_after(wt)
         bad = [f'{s} 상세가 없어짐' for s in before if s not in after] + [f'{s} 사진 {before[s][0]}→{after[s][0]}장' for s in before if s in after and after[s][0] < before[s][0]]
-        if slug and after[slug][1] != before[slug][1]:
-            bad.append(f'{slug} 실망 확률 {before[slug][1]}→{after[slug][1]}%')
+        moved = [f'{s} 실망 확률 {before[s][1]}→{after[s][1]}%' for s in before if s in after and after[s][1] != before[s][1]]
+        if moved:   # 영상만 넣는 배포다. 숫자가 바뀌면 메인 폴더 data-src가 지금 배포된 자료와 다르다는 뜻(주간 배포를 먼저 하거나 자료를 맞춘다)
+            bad += [f'자료가 지금 배포된 것과 달라요({len(moved)}곳)'] + moved
         if bad:
             raise SystemExit('지금 사이트와 달라지는 것이 있어서 배포하지 않았어요: ' + ', '.join(bad[:10]))
         say(f'빌드와 검사를 통과했어요(상세 {len(after)}곳, 줄어든 사진 없음)')
