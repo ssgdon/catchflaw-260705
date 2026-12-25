@@ -320,6 +320,14 @@
     .fg-video .fg-vpts li{list-style:disc;}
     .fg-video .fg-vpts li + li{margin-top:var(--sp-2);}
     #hub .fg-t,#hub .fg-say,#hub .fg-note{max-width:736px;}   /* 읽는 폭 */
+    /* 상세 본문 칼럼 안 호텔 편 영상: 위아래로 놓고, 방 고르기는 누가 | 방 두 칸 */
+    #detail .g-video{display:block;}
+    #detail .g-video .fg-vbody{margin-top:var(--sp-4);}
+    .g-size{max-width:calc(var(--s, 14)*26px);margin-left:0;gap:0 var(--sp-6);}
+    .g-size.is-tight .seg{display:inline-block;}
+    .g-rooms li{display:grid;grid-template-columns:128px auto 1fr;column-gap:var(--sp-3);align-items:baseline;}
+    .g-who{font-size:var(--fs-body);}
+    .g-note{grid-column:2 / -1;}
     #hub .fg-t{font-size:var(--fs-body);}
     #hub .hrow--photo{grid-template-columns:160px minmax(0,1fr);column-gap:var(--sp-5);row-gap:var(--sp-2);}   /* PC: 글을 사진 오른쪽에 모두 */
     #hub .hrow--photo .hrow-photo{grid-row:1 / 3;}

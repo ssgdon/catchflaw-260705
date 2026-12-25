@@ -42,21 +42,40 @@
   });
 })();
 
-// 유튜브 카드(.yt-card): 누르면 그 자리에서 재생기로 바뀐다(페이지를 떠나지 않음) — 첫 화면·허브 맨 위 영상, 상세 '관련 영상' 공용(2026-12-25)
+// 유튜브 카드(.yt-card): 누르면 그 자리에서 재생기로 바뀐다(페이지를 떠나지 않음) — 첫 화면·허브 맨 위 영상, 상세 '관련 영상'·호텔 편 영상 공용(2026-12-25)
+// 장면 버튼([data-yt-at] = 초): 같은 .fg-video 안의 영상을 그 시각부터 튼다. 이미 틀어 둔 영상도 그 장면으로 옮긴다
 (function () {
-  function play(c) {
-    if (c.classList.contains('is-playing')) return;
+  function play(c, at) {
+    var on = c.classList.contains('is-playing');
+    if (on && at == null) return;
     var vid = c.getAttribute('data-vid'), title = c.getAttribute('data-title') || '', h = window.CF_HOTEL || {}, f = document.createElement('iframe');
-    if (typeof gtag === 'function') gtag('event', 'video_play', { hotel_name: h.name || '', hotel_id: h.pid || '', video_id: vid, video_title: title });
-    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&playsinline=1&rel=0';
+    if (typeof gtag === 'function') gtag('event', on ? 'video_chapter' : 'video_play', { hotel_name: h.name || '', hotel_id: h.pid || '', video_id: vid, video_title: title, video_at: at || 0 });
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&playsinline=1&rel=0' + (at ? '&start=' + at : '');
     f.title = title || 'YouTube';
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
     c.classList.add('is-playing');
     c.querySelector('.yt-thumb').replaceChildren(f);
   }
-  document.addEventListener('click', function (e) { var c = e.target.closest && e.target.closest('.yt-card'); if (c) play(c); });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('.yt-card'), b = !c && e.target.closest && e.target.closest('[data-yt-at]');
+    if (c) return play(c);
+    if (!b) return;
+    var box = b.closest('.fg-video'), card = box.querySelector('.yt-card'), r = card.getBoundingClientRect();
+    Array.prototype.forEach.call(box.querySelectorAll('[data-yt-at]'), function (x) { x.classList.toggle('is-on', x === b); });
+    play(card, +b.getAttribute('data-yt-at'));
+    if (r.top < 110) card.scrollIntoView({ block: 'center', behavior: 'smooth' });   // 상단 바·탭에 가려져 있으면 영상이 보이게
+  });
   document.addEventListener('keydown', function (e) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.yt-card[role=button]')) { e.preventDefault(); play(e.target); }
   });
 })();
+
+// 일본어 문장 '복사'([data-copy]) — /best/family·상세 '묵기 전에 알아 둘 것' 공용(2026-12-25)
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-copy]');
+  if (!b) return;
+  var t = b.getAttribute('data-copy');
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { CF.toast('복사했어요'); });
+  if (typeof gtag === 'function') gtag('event', 'copy_phrase', { phrase: t.slice(0, 40) });
+});
