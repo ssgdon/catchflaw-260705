@@ -1484,3 +1484,29 @@ body.is-admin #wrapper{background:var(--surface-2);}
 .fg-say-t{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;font-size:var(--fs-body);line-height:var(--lh-ui);color:var(--ink);}
 .fg-say-t small{font-size:var(--fs-meta);color:var(--ink-3);}
 .fg-say .btn-gray{flex:none;}
+
+/* ════════ §v3 묵기 전에 알아 둘 것 .guide · .g-* (2026-12-25) — 상세, 호텔 편 영상을 만든 호텔만 ════════
+   영상(+장면 칩) → 방 고르기 행 → 때별 할 일(<details> 행, 첫 묶음만 펼침) → 일본어 문장. 행 구분 1px 선, 상자·보라 없음 */
+#detail .g-video{margin-bottom:var(--sp-6);}
+.g-chs{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3);}
+.g-at{margin-right:var(--sp-1);color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.g-chs .is-on{border-color:var(--ink);}
+#detail .guide .g-h{margin:0;font-size:var(--fs-h3);line-height:var(--lh-title);font-weight:var(--fw-bold);letter-spacing:var(--ls-title);color:var(--ink);}
+.g-rooms,.g-tips{margin:0;padding:0;list-style:none;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);word-break:keep-all;}
+.g-rooms{margin-bottom:var(--sp-2);}
+.g-rooms li{padding:var(--sp-3) 0;}
+.g-rooms li + li{border-top:1px solid var(--line);}
+.g-rooms b,.g-tips b{font-weight:var(--fw-semi);}
+.g-who{display:block;font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);}
+.g-note,.g-tips span{display:block;color:var(--ink-3);}
+.g-tips{padding-bottom:var(--sp-4);}
+.g-tips li + li{margin-top:var(--sp-4);}
+.g-tips b{display:block;}
+.g-fold{border-top:1px solid var(--line);}
+.g-fold > summary{display:flex;align-items:center;gap:var(--sp-2);min-height:64px;list-style:none;cursor:pointer;}
+.g-fold > summary::-webkit-details-marker{display:none;}
+.g-n{flex:1;font-size:var(--fs-meta);color:var(--ink-3);}
+.g-arrow{flex:none;width:8px;height:8px;margin-right:var(--sp-1);border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg) translateY(-2px);transition:transform .2s;}
+.g-fold[open] > summary .g-arrow{transform:rotate(-135deg) translateY(-2px);}
+.g-fold .fg-say li:first-child{padding-top:0;}
+#detail .faq .faq-src{margin-top:var(--sp-2);font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);}   /* 호텔 안내로 확인한 답 */

@@ -34,6 +34,7 @@ def thumb(url):
 
 sys.path.insert(0, os.path.dirname(__file__))
 import og_card   # 공유 미리보기 카드(og:image) — scripts/og_card.py
+import hotel_guide    # 호텔 편 영상에서 정리한 내용(상세 '묵기 전에 알아 둘 것'·실전 정보 바로잡기·영상) — 글 scripts/hotel_guides.json
 import family_guide   # 아이 동반 안내·맨 위 영상 카드 — 글 scripts/family_picks.json · 영상 scripts/videos.json
 from scoring import compute, CATS as ALL_CATS, SCORED_CATS, CHIP_ONLY_CATS, SUBS, SUB_KEYWORDS, RARE_SUBS, MIN_REVIEWS, RANK_MIN, rec_scores, bayes_rating, SAFE_MULT, DANGER_MULT
 # 분류 v5: 점수로 보여주는 대분류(6)만 CATS로 쓴다. 칩 전용 대분류(안전)는 위험 칩·별도 펼침 항목으로만 표시
@@ -3359,6 +3360,7 @@ def faq_section(faq, price_html='', pid=None, loc_html=''):
                 {chips_html}
                 <div class="faq-body">
                     <p class="faq-a">{faq_answer_html(it.get('a'))}</p>
+                    {f'<p class="faq-src">{E(it["src"])}</p>' if it.get('src') else ''}
                     {ev_block}
                 </div>
             </div>''')
@@ -3369,7 +3371,7 @@ def faq_section(faq, price_html='', pid=None, loc_html=''):
         evid_script = (f'<script>window.FAQEVID={json.dumps(faqevid, ensure_ascii=False)};</script>' if faqevid else '')
     return f'''<div class="sect faq" id="hotel-faq">
             <div class="head"><h2 class="title">리뷰로 확인한 실전 정보</h2>
-            <div class="desc">투숙객 리뷰에서 뽑았어요{DSEP}<span class="seg">정책은 바뀔 수 있으니 호텔에 확인하세요</span></div></div>
+            <div class="desc">{'투숙객 리뷰와 호텔 안내로 정리했어요' if any(it.get('src') for it in faq) else '투숙객 리뷰에서 뽑았어요'}{DSEP}<span class="seg">정책은 바뀔 수 있으니 호텔에 확인하세요</span></div></div>
             {price_html}
             <div class="faq-tabs tabs-u">{''.join(tabs)}</div>
             <div class="faq-cards">{''.join(cards)}</div>
@@ -4332,9 +4334,11 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
         window.CF_GREVIEWS = 'https://search.google.com/local/reviews?placeid={pid}';
         </script>'''
 
+    guide_html = hotel_guide.section(SLUG[pid])   # 영상에서 정리한 내용(있는 호텔만) — 항목별 근거 다음, 비교 호텔 앞
     # P2 고정 섹션 탭 (채점 호텔만) — DOM 순서 = 탭 순서. 없는 섹션은 탭도 생략.
     if h['scored']:
         _tabs = ([('sec-sum', '요약')] if glance_html else []) + [('sec-prob', '근거')]   # 2026-11-05 '위험도' → '근거'(화면 용어는 실망 확률 하나로)
+        if guide_html: _tabs.append(('sec-guide', '준비'))   # 2026-12-25 호텔 편 영상·방 고르기·할 일
         if faq: _tabs.append(('hotel-faq', '실전정보'))
         if social or stars_block: _tabs.append(('sec-rev', '후기'))
         if similar_block: _tabs.append(('sec-alt', '대안'))   # 2026-10-12: 대안은 맨 아래(이 호텔 이야기를 다 본 뒤)
@@ -4479,6 +4483,8 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
         seo_title = f'{name} 후기 분석 준비 중 | {CITY["ko"]} 호텔 캐치플로'
     _faqld = faq_jsonld(faq) if h['scored'] else None
     _extra_head = jsonld_detail(pid, meta, seo_title) + (('\n' + _jsonld(_faqld)) if _faqld else '')
+    _vld = hotel_guide.video_ld(SLUG[pid], name, canonical)
+    if _vld: _extra_head += '\n' + _jsonld(_vld)
     if not h['scored']:   # 분석 준비 중 = 내용이 얇아 사이트 품질 평가를 깎음 → 색인 제외·사이트맵 제외(점수 나오면 자동 해제, 2026-10-10)
         _extra_head += '\n    <meta name="robots" content="noindex,follow">'
     return head(seo_title, depth=1, description=seo_desc, canonical=canonical,
@@ -4512,6 +4518,7 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
                 {tabs_html}
                 {glance_html}
                 {body_scored}
+                {guide_html}
                 {next_block}
                 {who_html}
                 {map_block}
@@ -5469,6 +5476,8 @@ def main():
     _auto = auto_pairs(hotels_meta, H)
     _seen = {frozenset(ab) for ab in _auto}
     PAIRS[:] = _auto + [ab for ab in resolve_pairs(hotels_meta, H) if frozenset(ab) not in _seen]   # 홈 4장 = 자동 상위, 상세 '함께 고민'은 카페 시드까지
+    _nfix = hotel_guide.apply_faq(faq_data, {s: p for p, s in SLUG.items()})   # 호텔 안내로 확인한 답이 리뷰 요약보다 먼저(비교·허브·FAQ 스키마까지 같은 값)
+    print(f'실전 정보 바로잡기: {_nfix}개(scripts/hotel_guides.json)')
     FAQ.clear(); FAQ.update(faq_data or {})
 
     if os.path.exists(OUT): shutil.rmtree(OUT)

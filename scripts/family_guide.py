@@ -98,11 +98,4 @@ def hub_html(rows, info, today=None):
         <h2 class="hub-h2">예약 요청란에 적을 일본어</h2>
         <div class="hub-sub">아이 나이는 숫자만 바꿔 적으세요</div>
         <ul class="fg-say">{says}</ul>
-    </div>
-    <script>$(function(){{   // 일본어 문장 복사
-        $(document).on('click', '[data-copy]', function(){{
-            var t = this.getAttribute('data-copy');
-            if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){{ CF.toast('복사했어요'); }});
-            if (typeof gtag === 'function') gtag('event', 'copy_phrase', {{phrase: t.slice(0, 40)}});
-        }});
-    }});</script>'''
+    </div>'''
