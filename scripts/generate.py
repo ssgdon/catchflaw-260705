@@ -3164,32 +3164,42 @@ def korean_card(kr, h, kr_rank_pct=None, kr_dist=None, per='최근 1년'):
         </div>'''
 
 
+def gallery_pics(meta):
+    """상세 맨 위 사진 [{u 주소, cap 설명, by 출처}]. 영상을 만든 호텔은 고른 손님 사진까지(hotel_guide.gallery), 나머지는 구글 지도 사진 그대로."""
+    g = meta.get('r2_imgs') or []
+    return hotel_guide.gallery(SLUG.get(meta.get('place_id')), g) or [{'u': u, 'cap': '', 'by': ''} for u in g]
+
+
 def pc_gallery_html(meta, name, fallback):
     """PC 사진 그리드(pc.css에서만 표시): 장수에 맞춰 1 / 2 / 3 / 4 / 5장 배치(KAYAK·Klook 1+4 패턴).
        호텔 사진이 대부분 1~2장(가로 960px)이라 장수별 레이아웃을 따로 둔다. 첫 장은 모바일 히어로와 같은 URL(캐시 공유)."""
-    imgs = (meta.get('r2_imgs') or [fallback])[:5]
+    pics = gallery_pics(meta)
+    imgs = [p['u'] for p in pics][:5] or [fallback]
     n = len(imgs)
     cells = ''
     for i, u in enumerate(imgs):
         lazy = '' if i == 0 else ' loading="lazy"'
-        cells += f'<div class="pg-cell pg-{i}" data-i="{i}" role="button" tabindex="0" aria-label="사진 {i + 1} 크게 보기"><img src="{E(u)}" alt="{E(name)} 사진 {i + 1}" width="960" height="640"{lazy}></div>'
-    more = f'<span class="pg-count">사진 {len(meta.get("r2_imgs") or [])}장</span>' if len(meta.get('r2_imgs') or []) > 1 else ''
+        cells += f'<div class="pg-cell pg-{i}" data-i="{i}" role="button" tabindex="0" aria-label="사진 {i + 1} 크게 보기"><img src="{E(u)}" alt="{E(name)} {E(pics[i]["cap"] if pics else "") or f"사진 {i + 1}"}" width="960" height="640"{lazy}></div>'
+    more = f'<span class="pg-count">사진 {len(pics)}장</span>' if len(pics) > 1 else ''
     return f'<div class="pc-gallery g{n}">{cells}{more}</div>'
 
 def gallery_html(meta, name, fallback):
     """상세 히어로: 사진 2장+면 Swiper 갤러리(점 표시·스와이프), 아니면 단일 이미지."""
-    imgs = meta.get('r2_imgs') or []
+    pics = gallery_pics(meta)
+    imgs = [p['u'] for p in pics]
     if len(imgs) < 2:
         return f'<div class="visual"><img src="{E(imgs[0] if imgs else fallback)}" alt="{E(name)}" width="800" height="600"></div>'
-    # 히어로 갤러리: 첫 장 즉시(LCP), 나머지는 lazy 대신 그냥 로드(Swiper 오프스크린+native lazy 충돌 회피)
+    # 히어로 갤러리: 첫 장 즉시(LCP)·둘째 장까지 src, 나머지는 data-src → js/detail-page.js가 지금 사진 앞뒤 두 장씩 채운다(2026-12-25, 사진이 20장 넘는 호텔이 생김)
     slides = ''.join(
-        f'<div class="swiper-slide" data-i="{i}"><img src="{E(u)}" alt="{E(name)}" width="800" height="600"'
+        f'<div class="swiper-slide" data-i="{i}"><img ' + (f'src="{E(u)}"' if i < 2 else f'src="{BLANK_GIF}" data-src="{E(u)}"')
+        + f' alt="{E(name)}{" " + E(pics[i]["cap"]) if pics[i]["cap"] else ""}" width="800" height="600"'
         + (' fetchpriority="high"' if i == 0 else ' decoding="async"') + '></div>'
         for i, u in enumerate(imgs))
+    cap = f'<div class="gallery-cap" hidden></div>' if any(p['cap'] for p in pics) else ''
     return (f'<div class="visual"><div class="swiper hotel-gallery">'
             f'<div class="swiper-wrapper">{slides}</div>'
             f'<div class="swiper-pagination"></div>'
-            f'<div class="gallery-count">1 / {len(imgs)}</div>'
+            f'<div class="gallery-count">1 / {len(imgs)}</div>{cap}'
             f'</div></div>')
 
 
@@ -4334,7 +4344,7 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
         window.CF_GREVIEWS = 'https://search.google.com/local/reviews?placeid={pid}';
         </script>'''
 
-    guide_html = hotel_guide.section(SLUG[pid])   # 영상에서 정리한 내용(있는 호텔만) — 항목별 근거 다음, 비교 호텔 앞
+    guide_html = hotel_guide.section(SLUG[pid], name, meta.get('r2_imgs') or [])   # 영상에서 정리한 내용(있는 호텔만) — 항목별 근거 다음, 비교 호텔 앞
     # P2 고정 섹션 탭 (채점 호텔만) — DOM 순서 = 탭 순서. 없는 섹션은 탭도 생략.
     if h['scored']:
         _tabs = ([('sec-sum', '요약')] if glance_html else []) + [('sec-prob', '근거')]   # 2026-11-05 '위험도' → '근거'(화면 용어는 실망 확률 하나로)
@@ -4483,6 +4493,7 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
         seo_title = f'{name} 후기 분석 준비 중 | {CITY["ko"]} 호텔 캐치플로'
     _faqld = faq_jsonld(faq) if h['scored'] else None
     _extra_head = jsonld_detail(pid, meta, seo_title) + (('\n' + _jsonld(_faqld)) if _faqld else '')
+    _pics = gallery_pics(meta)
     _vld = hotel_guide.video_ld(SLUG[pid], name, canonical)
     if _vld: _extra_head += '\n' + _jsonld(_vld)
     if not h['scored']:   # 분석 준비 중 = 내용이 얇아 사이트 품질 평가를 깎음 → 색인 제외·사이트맵 제외(점수 나오면 자동 해제, 2026-10-10)
@@ -4491,7 +4502,7 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
                 og_image=og_img, extra_head=_extra_head, og_title=og_title, og_card_alt=og_alt) + f'''
     <script>window.CF_HOTEL={{pid:{json.dumps(pid)},name:{json.dumps(name)},gmap:{json.dumps(gmap)},cta:{json.dumps(cta_url)},url:{json.dumps(canonical)},share:{json.dumps(share_txt, ensure_ascii=False)}}};</script>
     <script src="../js/report.js?v={V("js/report.js")}" defer></script>
-    <script>window.CF_IMGS={json.dumps(meta.get('r2_imgs') or [], ensure_ascii=False)};</script>
+    <script>window.CF_IMGS={json.dumps([p['u'] for p in _pics], ensure_ascii=False)};{'window.CF_CAPS=' + json.dumps([[p['cap'], p['by']] for p in _pics], ensure_ascii=False).replace('</', '<' + chr(92) + '/') + ';' if any(p['cap'] for p in _pics) else ''}</script>
     <script src="../js/lightbox.js?v={V("js/lightbox.js")}" defer></script>
     <main id="container">
         <section id="detail">
