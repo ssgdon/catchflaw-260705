@@ -5241,7 +5241,7 @@ def build_hotels_list(hotels_meta, H):
         <section id="hlist">
             <h1 class="page-title">{CITY["ko"]} 호텔 전체 목록</h1>
             <p class="hl-lead">{n_live}곳의 최근 1년 리뷰를 분석해 실망 확률을 매겼어요. {asof_txt} 기준이고 매주 갱신해요. 동네마다 추천순이고, 리뷰가 적은 호텔과 분석 준비 중인 호텔은 뒤에 있어요. 산출 방법은 <a href="./about">소개·산출 방법</a>에 있어요.</p>
-            {''.join(sects)}
+            {family_guide.video_card(family_guide.video_for('hotels'), ga='list_video')}{''.join(sects)}
             <a class="btn-gray btn-block" href="./search">조건으로 걸러 보기</a>
         </section>
     </main>''' + build_footer(0) + FOOT
