@@ -41,3 +41,22 @@
     }, 1500);
   });
 })();
+
+// 유튜브 카드(.yt-card): 누르면 그 자리에서 재생기로 바뀐다(페이지를 떠나지 않음) — 첫 화면·허브 맨 위 영상, 상세 '관련 영상' 공용(2026-12-25)
+(function () {
+  function play(c) {
+    if (c.classList.contains('is-playing')) return;
+    var vid = c.getAttribute('data-vid'), title = c.getAttribute('data-title') || '', h = window.CF_HOTEL || {}, f = document.createElement('iframe');
+    if (typeof gtag === 'function') gtag('event', 'video_play', { hotel_name: h.name || '', hotel_id: h.pid || '', video_id: vid, video_title: title });
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&playsinline=1&rel=0';
+    f.title = title || 'YouTube';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    c.classList.add('is-playing');
+    c.querySelector('.yt-thumb').replaceChildren(f);
+  }
+  document.addEventListener('click', function (e) { var c = e.target.closest && e.target.closest('.yt-card'); if (c) play(c); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.yt-card[role=button]')) { e.preventDefault(); play(e.target); }
+  });
+})();

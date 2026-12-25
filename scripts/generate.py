@@ -34,6 +34,7 @@ def thumb(url):
 
 sys.path.insert(0, os.path.dirname(__file__))
 import og_card   # 공유 미리보기 카드(og:image) — scripts/og_card.py
+import family_guide   # 아이 동반 안내·맨 위 영상 카드 — 글 scripts/family_picks.json · 영상 scripts/videos.json
 from scoring import compute, CATS as ALL_CATS, SCORED_CATS, CHIP_ONLY_CATS, SUBS, SUB_KEYWORDS, RARE_SUBS, MIN_REVIEWS, RANK_MIN, rec_scores, bayes_rating, SAFE_MULT, DANGER_MULT
 # 분류 v5: 점수로 보여주는 대분류(6)만 CATS로 쓴다. 칩 전용 대분류(안전)는 위험 칩·별도 펼침 항목으로만 표시
 CATS = SCORED_CATS
@@ -1390,15 +1391,24 @@ def build_index(hotels_meta, H, quotes, col_index=()):
     no_roach = [p for p in _safe_pool if _rcs[p].get('roach', 1) == 0 and _rcs[p].get('bedbug', 1) == 0][:8]
     no_mold = [p for p in _safe_pool if H[p]['cats'][SUB_CAT['곰팡이']]['subs']['곰팡이'].get('count_1y', 1) == 0][:8]
 
-    def slider(title, pids, href=None, note=''):   # note = 카드 아래 근거 한 줄(안심 목록)
+    def slider(title, pids, href=None, note='', lead=''):   # note = 카드 아래 근거 한 줄(안심 목록), 호텔마다 다르면 {pid: 글} · lead = 카드 줄 위 영상
         """홈 캐러셀 섹션 (v3 §6-6): 18/700 제목(+ href가 있으면 셰브론, 줄 전체가 링크) → 12 → 카드. 설명 없음."""
-        cards = '\n'.join(hotel_card(p, hotels_meta[p], H[p], extra=(f'<div class="hcard-note">{note}</div>' if note else ''), idx=i) for i, p in enumerate(pids))
+        note_of = lambda p: note.get(p, '') if isinstance(note, dict) else note
+        cards = '\n'.join(hotel_card(p, hotels_meta[p], H[p], extra=(f'<div class="hcard-note">{note_of(p)}</div>' if note_of(p) else ''), idx=i) for i, p in enumerate(pids))
         t = (f'<h2 class="title" data-ga-title><a class="head-link" href="{href}" data-ga="home_more">{title}</a></h2>' if href else
              f'<h2 class="title" data-ga-title>{title}</h2>')   # 섹션 제목은 h2(SEO-GOOGLE §3-2) — CSS는 .title/.head-link 클래스 기준
         return f'''<div class="hotel-list init" data-ga-block>
             <div class="head">{t}<span class="slider-nav"><button type="button" class="sn-prev" aria-label="이전 호텔"></button><button type="button" class="sn-next" aria-label="다음 호텔"></button></span></div>
+            {lead}
             <div class="list hotel-slider"><ul class="swiper-wrapper">{cards}</ul></div>
         </div>'''
+
+    # 아이와 함께 묵기 좋은 숙소(2026-12-25): 영상이 올라오면(videos.json) 히어로 바로 아래 맨 위로, 그 전에는 추천 줄 다음
+    kids, kids_video = family_picks(hotels_meta, H), family_guide.video_for('home')
+    kids_block = f'''<article class="section sec-2 sec-kids">
+                {slider('아이와 함께 묵기 좋은 숙소', [p for p, _ in kids], './best/family', family_guide.home_notes(kids), family_guide.video_card(kids_video, ga='home_video'))}
+            </article>''' if kids and any(s == 'best/family' for s, _ in col_index) else ''
+    kids_top, kids_low = (kids_block, '') if kids_video else ('', kids_block)
 
     # 가격대별 추천: 구간이 5개로 늘어 슬라이더를 쌓지 않고 탭 하나로 (10만원 미만은 검색 가격 필터로 — 2026-10-10 사용자 결정 유지)
     tabs, panes = [], []
@@ -1480,10 +1490,12 @@ def build_index(hotels_meta, H, quotes, col_index=()):
                     <a href="./recommend" class="btn-airec btn-brand btn-block" data-ga="hero_rec"><span>내 성향에 딱 맞는 호텔 추천받기</span></a>
                 </div>
             </article>
+            {kids_top}
             {vs_block}
             <article class="section sec-2 sec-rec">
                 {slider('한국인이 찾고 실망은 적은 숙소', best, href='./search')}
             </article>
+            {kids_low}
             <article class="section sec-intro" id="home-intro" data-ga-block>
                 <div class="intro-row">
                     <div class="intro-item" data-intro="calc">
@@ -4532,7 +4544,9 @@ COLLECTIONS = [
      'name': '친구·단체', 'h1': '후쿠오카 친구·단체 호텔 — 좁은 방·침대·온수 기준',
      'title': '후쿠오카 친구 여행 호텔 TOP | 캐치플로'},
     {'slug': 'best/family', 'kind': 'family', 'min': 8, 'row': 'who', 'chip': '아이 동반',
-     'name': '가족여행', 'h1': '후쿠오카 가족여행 안심 호텔 — 방음·청결·위치 기준',
+     'name': '가족여행', 'h1': '후쿠오카 아이와 묵기 좋은 숙소 — 아이 나이·요금·침대 폭 기준',
+     'lead': '아이가 몇 살인지에 따라 맞는 호텔이 달라요. 같이 잘 수 있는 나이, 침대 폭, 아이와 묵은 분들의 리뷰를 보고 골랐어요.',   # 화면 리드 + 메타 설명 앞(2026-12-25)
+     'rank_h2': '청결·소음·위치 불만이 적은',
      'title': '후쿠오카 가족 호텔 TOP | 캐치플로'},
     # ── 테마별 ──
     {'slug': 'best/value', 'kind': 'value', 'min': 8, 'row': 'theme',
@@ -4664,6 +4678,11 @@ def collection_members(col, hotels_meta, H):
 
     return None
 
+def family_picks(hotels_meta, H):
+    """아이 나이로 고른 호텔 [(pid, 글)…] — 채점됐고 위험 등급이 아닌 곳만(scripts/family_picks.json). 첫 화면·/best/family 공용."""
+    return family_guide.picks({s: p for p, s in SLUG.items()},
+                              lambda p: p in hotels_meta and p in H and H[p]['scored'] and badge_key(H[p]) not in ('danger', 'lowdanger'))
+
 def collection_stats(pids, hotels_meta, H, city):
     """컬렉션 집계 수치: N곳·리뷰 M건·평균 실망확률%·최다 불만 카테고리·카테고리 편차 상위.
        반환 dict. reviews M = Σ analyzed."""
@@ -4709,7 +4728,14 @@ def build_collection(col, pids, hotels_meta, H, city, monthly, monthly_cat, city
                f'{col["h1"].split(" — ")[0]}, 총 {n}곳의 최근 1년 리뷰 {reviews:,}건을 분석했어요. ')
     summary2 = (f'평균 실망 확률은 {avg_p}%로 {cmp_phrase}, '
                 f'가장 많이 지적된 항목은 {worst_first}이에요.')
-    summary_full = summary + summary2
+    summary_full = (col['lead'] + ' ' if col.get('lead') else '') + summary + summary2
+    # 아이 동반: 맨 위 영상 + 나이별 추천·규정 표·일본어 문장(scripts/family_guide.py)
+    guide = ''
+    if col['kind'] == 'family':
+        guide = family_guide.hub_html(family_picks(hotels_meta, H), lambda p: {
+            'url': hotel_url(p, depth), 'img': img_path(p, hotels_meta[p], depth), 'name': card_name(hotels_meta[p]['title']),
+            'p': pct(H[p]['p_crit']), 'price': price_card_html(hotels_meta[p])})
+    hub_video = family_guide.video_card(family_guide.video_for(slug))
 
     # ── 2. 항목별 편차 (v3 §7-6: 회색 상자 → 섹션 22 + 행 목록. 평균 수치는 숫자 3칸·요약 문단이 이미 말하므로 중복 삭제) ──
     dev_rows = []
@@ -4742,7 +4768,7 @@ def build_collection(col, pids, hotels_meta, H, city, monthly, monthly_cat, city
     # 블록 = (머리 HTML, 목록 HTML). 검색 버튼은 마지막 블록 끝에 한 번(SEO-CRAWL §3-2: TOP 끝 → 행 목록 끝)
     blocks = []
     if top:
-        blocks.append((f'<h2 class="hub-h2">추천 TOP {len(top)}</h2>\n        <div class="hub-sub">{rank_note}</div>',
+        blocks.append((f'<h2 class="hub-h2">{E(col.get("rank_h2") or "추천")} TOP {len(top)}</h2>\n        <div class="hub-sub">{rank_note}</div>',
                        f'<ul class="hub-list">{rank_cards}</ul>'))
     # 회원 전체를 HTML로(SEO-CRAWL §3-2): TOP 15 다음 '나머지 N곳'(추천순 한 줄 행) → '리뷰가 적은 호텔'(행, 순위 없이)
     rest = [] if is_all else ranked_p[len(top):]
@@ -4855,12 +4881,14 @@ def build_collection(col, pids, hotels_meta, H, city, monthly, monthly_cat, city
         <section id="hub">
             <nav class="hub-crumb"><a href="{'../' * depth}">캐치플로</a> › <a href="{'../' * depth}hotels">{CITY['ko']} 호텔</a> › <span>{E(col['name'])}</span></nav>
             {hub_h1_html(col['h1'])}
-            <p class="hub-summary">{E(summary2)}</p>
+            <p class="hub-summary">{E(col.get('lead') or summary2)}</p>
+            {hub_video}
             <div class="hub-stat-strip">
                 <span class="hs-item"><b>{n}곳</b>분석 호텔</span>
                 <span class="hs-item"><b>{reviews:,}건</b>분석 리뷰</span>
                 <span class="hs-item"><b>{avg_p}%</b>평균 실망 확률</span>
             </div>
+            {guide}
             {risk_card}
             {rank_block}
             {price_block}
@@ -4934,8 +4962,10 @@ def build_collection_faq(col, stats, pids, hotels_meta, H, city):
             a2p = '가격대별 실망 확률이 가장 낮은 곳을 위 랭킹에서 확인하세요.'
             faqs.append((q2, E(a2p), a2p))
     elif kind == 'family':
+        faqs.extend(family_guide.faqs())   # 아이 요금·인원 초과·침대 폭 (scripts/family_picks.json)
         q2 = '가족여행 호텔은 뭘 봐야 하나요?'
-        a2p = '아이와 함께라면 방음(옆방·복도 소음), 청결(머리카락·벌레·곰팡이), 위치(밤길·동네 분위기) 3가지가 특히 중요해요. 이 페이지는 세 항목이 모두 위험 등급이 아닌 곳만, 불만이 적은 순으로 보여드려요.'
+        a2p = ('아이 나이로 같이 잘 수 있는지와 요금을 먼저 보고, 그다음 침대 폭을 보세요. 리뷰에서는 방음(옆방·복도 소음), 청결(머리카락·벌레·곰팡이), 위치(밤길·동네 분위기)가 중요해요. '
+               '이 페이지의 TOP 목록은 세 항목이 모두 위험 등급이 아닌 곳만, 불만이 적은 순으로 보여드려요.')
         faqs.append((q2, E(a2p), a2p))
     elif kind == 'luxury':
         # 비싼 호텔이 실망확률도 낮은가 — 럭셔리 평균 vs 도시평균
