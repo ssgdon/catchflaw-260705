@@ -1492,6 +1492,23 @@ body.is-admin #wrapper{background:var(--surface-2);}
 .g-at{margin-right:var(--sp-1);color:var(--ink-3);font-variant-numeric:tabular-nums;}
 .g-chs .is-on{border-color:var(--ink);}
 #detail .guide .g-h{margin:0;font-size:var(--fs-h3);line-height:var(--lh-title);font-weight:var(--fw-bold);letter-spacing:var(--ls-title);color:var(--ink);}
+.g-cap{margin:var(--sp-1) 0 0;font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);word-break:keep-all;}
+.g-size{display:grid;align-items:end;gap:0 var(--sp-2);max-width:calc(var(--s, 14)*22px);margin:var(--sp-4) auto 0;padding:0 0 var(--sp-4);list-style:none;text-align:center;font-size:var(--fs-meta);line-height:var(--lh-ui);word-break:keep-all;}   /* 방 넓이 그림(롱폼 E18과 같은 모양): 칸 폭 = 방 한 변 비율, 1m 최대 22px(PC 26px) */
+.g-size li{display:grid;grid-row:span 2;grid-template-rows:subgrid;}
+.g-size svg{display:block;width:100%;height:auto;align-self:end;overflow:visible;}
+.g-size rect{vector-effect:non-scaling-stroke;}
+.g-room-chart{fill:var(--primary-soft);stroke:var(--primary);stroke-width:2;}
+.g-bed-chart{fill:var(--surface-card);stroke:var(--primary);stroke-width:1.5;}
+.g-pillow-chart{fill:var(--primary);}
+.g-size b{display:block;margin-top:var(--sp-2);font-weight:var(--fw-bold);color:var(--ink);}
+.g-size .seg{color:var(--ink-3);}
+.g-size.is-tight .seg{display:block;}
+.g-m2-chart{font-weight:var(--fw-bold);color:var(--primary);}
+.g-size .is-ref .g-room-chart{fill:var(--surface);stroke:var(--ink-4);stroke-dasharray:5 4;}
+.g-size .is-ref .g-bed-chart{stroke:var(--ink-4);}
+.g-size .is-ref .g-pillow-chart{fill:var(--ink-4);}
+.g-size .is-ref .g-m2-chart{color:var(--ink);}
+.g-cap--b{margin:0 0 var(--sp-3);}
 .g-rooms,.g-tips{margin:0;padding:0;list-style:none;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);word-break:keep-all;}
 .g-rooms{margin-bottom:var(--sp-2);}
 .g-rooms li{padding:var(--sp-3) 0;}

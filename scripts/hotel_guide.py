@@ -1,10 +1,10 @@
 """호텔 편 영상에서 정리한 내용을 상세에 넣는다 (2026-12-25). 글 정본 = scripts/hotel_guides.json, generate.py가 import한다.
-① '묵기 전에 알아 둘 것' 섹션(영상 · 방 고르기 · 때별 할 일 · 일본어 문장)  ② 실전 정보 답을 호텔 안내로 바로잡기  ③ 영상 구조화 데이터.
+① '묵기 전에 알아 둘 것' 섹션(영상 · 방 고르기와 넓이 그림 · 때별 할 일 · 일본어 문장)  ② 실전 정보 답을 호텔 안내로 바로잡기  ③ 영상 구조화 데이터.
 실망 확률·가격은 여기서 만들지 않는다(사이트 값이 매주 바뀐다).
 
 영상을 유튜브에 공개한 뒤:  python scripts/hotel_guide.py --video E34 https://youtu.be/…
   → 공개된 영상인지 확인하고 제목·길이·장면 시각을 업로드 문구에서 읽어 hotel_guides.json에 적는다. 그다음 빌드·배포하면 상세 가운데에 영상이 나온다."""
-import glob, html, json, os, re, subprocess, sys, urllib.parse, urllib.request
+import glob, html, json, math, os, re, subprocess, sys, urllib.parse, urllib.request
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -68,6 +68,35 @@ def _video_html(v):
             </div>'''
 
 
+def _size(g):
+    """방 넓이를 같은 비율로 그린 그림. 롱폼 E18 '제일 작은 2인실, 같은 비율로 그리면'(stage_real size)과 같은 모양:
+    네모 = 방(정사각형으로 바꿔 그림), 안의 작은 네모 = 폭 1.4×길이 2m 침대. 칸 폭이 방의 한 변에 비례해 화면 폭을 채운다.
+    size = [[방 이름, ㎡(이어진 방은 [㎡, ㎡]), 적을 글(없으면 'N㎡'), 'ref'(비교용 점선)], …]"""
+    rows = [(r[0], r[1] if isinstance(r[1], list) else [r[1]], r[2] if len(r) > 2 else f'{r[1]:g}㎡', len(r) > 3) for r in g.get('size') or []]
+    if not rows:
+        return ''
+    P, li, cols, need = 46, '', [], []          # 46 = 영상에서 1m의 크기
+    for name, areas, label, ref in rows:
+        sides = [math.sqrt(a) * P for a in areas]
+        w, h, x, box = sum(sides), max(sides), 0, ''
+        for s in sides:
+            bx, y = x + s - 14 - 1.4 * P, h - s
+            box += (f'<rect class="g-room-chart" x="{x + 3:.0f}" y="{y + 3:.0f}" width="{s - 6:.0f}" height="{s - 6:.0f}" rx="9"/>'
+                    f'<rect class="g-bed-chart" x="{bx:.0f}" y="{y + 15:.0f}" width="{1.4 * P:.0f}" height="{2 * P}" rx="7"/>'
+                    f'<rect class="g-pillow-chart" x="{bx + 12:.0f}" y="{y + 23:.0f}" width="{1.4 * P - 24:.0f}" height="12" rx="4"/>')
+            x += s
+        cols.append(f'minmax(0,{w / P:.2f}fr)')
+        py = f'{round(sum(areas) / 3.3058, 1):g}평'
+        need.append((w / P, sum({'㎡': 16, '.': 4, ' ': 4}.get(c, 8 if c.isdigit() else 13) for c in f'{label} {py}')))
+        li += (f'<li{' class="is-ref"' if ref else ""}><svg viewBox="0 0 {w:.0f} {h:.0f}" aria-hidden="true">{box}</svg>'
+               f'<div><b>{E(name)}</b><strong class="g-m2-chart">{E(label)}</strong> <span class="seg">{py}</span></div></li>')
+    total = sum(math.sqrt(a) for _, m, _, _ in rows for a in m)
+    tight = any(m / total * (min(312, total * 22) - 8 * (len(rows) - 1)) < px + 2 for m, px in need)   # 360px에서 한 칸이라도 좁으면 모든 칸의 평을 아랫줄로
+    return (f'<p class="g-cap"><span class="seg">같은 비율로 그렸어요.</span> <span class="seg">안의 작은 네모는 폭 1.4m 침대예요</span></p>'
+            f'<ul class="g-size{" is-tight" if tight else ""}" style="--s:{total:.2f};grid-template-columns:{" ".join(cols)}">{li}</ul>'
+            + (f'<p class="g-cap g-cap--b">{E(g["size_note"])}</p>' if g.get('size_note') else ''))
+
+
 def _rows(tips):
     return '<ul class="g-tips">' + ''.join(f'<li><b>{E(t[0])}</b><span>{E(t[1])}</span></li>' for t in tips) + '</ul>'
 
@@ -99,6 +128,7 @@ def section(slug, today=None):
             <div class="desc"><span class="seg">리뷰 {g['read']}건과 호텔 안내를 읽고 정리했어요</span> · <span class="seg">{_dot(data()['checked'])} 확인</span></div></div>
             {_video_html(v) if v else ''}
             <h3 class="g-h">방 고르기</h3>
+            {_size(g)}
             <ul class="g-rooms">{rooms}</ul>
             {''.join(folds)}
         </div>'''
