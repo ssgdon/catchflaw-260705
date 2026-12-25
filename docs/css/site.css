@@ -2646,7 +2646,7 @@ body.is-admin #wrapper{background:var(--surface-2);}
 .fg-vm{margin-top:var(--sp-1);font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);}
 .fg-vpts{display:none;}
 #main .fg-video{margin-bottom:var(--sp-6);}
-#hub .fg-video{margin-top:var(--sp-5);}
+#hub .fg-video,#hlist .fg-video{margin-top:var(--sp-5);}
 .hrow--photo .fg-age{align-self:flex-start;}
 #hub .hrow--photo:first-child{padding-top:0;}
 .fg-why{grid-column:1 / -1;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);}

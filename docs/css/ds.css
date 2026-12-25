@@ -1463,7 +1463,7 @@ body.is-admin #wrapper{background:var(--surface-2);}
 #detail .det-next .hrow--photo:first-child{padding-top:0;}
 #detail .det-next .hrows + .btn-gray{margin-top:var(--sp-2);}
 
-/* ════════ §v3 맨 위 영상 .fg-video · 아이 동반 안내 .fg-* (2026-12-25) — 첫 화면·/best/family ════════
+/* ════════ §v3 맨 위 영상 .fg-video · 아이 동반 안내 .fg-* (2026-12-25) — 첫 화면·/best/*·/hotels ════════
    영상: 16:9 카드를 누르면 그 자리에서 재생(js/common.js). 아래 제목 16/600 + 메타 14, 요점 목록은 PC에서만(pc.css).
    아이 동반: 사진 행(.hrow--photo) + 나이 태그 → 규정·침대 폭 표(행마다 1px 선) → 일본어 문장 행 + '복사'. 상자·보라 없음 */
 .fg-video .yt-card{border-radius:var(--radius-img);}
@@ -1474,7 +1474,7 @@ body.is-admin #wrapper{background:var(--surface-2);}
 .fg-vm{margin-top:var(--sp-1);font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);}
 .fg-vpts{display:none;}
 #main .fg-video{margin-bottom:var(--sp-6);}
-#hub .fg-video{margin-top:var(--sp-5);}
+#hub .fg-video,#hlist .fg-video{margin-top:var(--sp-5);}
 .hrow--photo .fg-age{align-self:flex-start;}
 #hub .hrow--photo:first-child{padding-top:0;}
 .fg-why{grid-column:1 / -1;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);}
