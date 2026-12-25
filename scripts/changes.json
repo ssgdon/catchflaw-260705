@@ -1,6 +1,7 @@
 {
  "_doc": "배포 기록 정본(ADMIN-DESIGN §4-2). 배포하는 세션이 changes 맨 위에 1건 추가한다: date(배포일 KST) · commit · title · what(바뀐 것 한 줄) · watch(pipeline/admin_export.py METRICS 이름) · doc(설계서). 관리자 페이지 '변경 전후'가 배포일 전 14일 / 다음 날부터 14일을 비교한다. pending = 설계서에서 아직 안 한 것(title · from · why · needs).",
  "changes": [
+  {"date": "2026-12-25", "commit": "beea3d0a", "title": "E26 유튜브 영상을 사이트에 — /best/bath", "what": "공개된 영상(https://youtu.be/qHvX7VDRLLY)을 /best/bath에 넣었다. 다른 화면은 그대로", "watch": ["scroll90_rate", "tab_rate", "cta_rate"], "doc": "UI-STANDARDS.md"},
   {"date": "2026-12-25", "commit": "42d0f09e", "title": "틀린 호텔 안내 바로잡기 32곳 — 실전 정보 112개 · 역까지 시간 · 번역 · 휴관·정전 안내",
    "what": "호텔 홈페이지로 확인해 실전 정보 답 112개와 역까지 걸리는 시간 23곳을 고치고, 대욕장 목록에서 대욕장 안내가 없는 호텔을 뺐다. 호텔 WBF 그란데 하카타는 새 이름(더 비 하카타에키미나미)으로, 틀린 번역 문장은 원문대로 고쳤다. 휴관·정전·공사 안내는 그 날짜까지만 첫 화면에 나온다. 정본 scripts/hotel_facts.json. 실망 확률은 그대로",
    "watch": ["scroll90_rate", "tab_rate", "cta_rate"],
