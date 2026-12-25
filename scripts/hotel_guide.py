@@ -111,10 +111,14 @@ def _video_html(v):
             </div>'''
 
 
+def notice_html(rows, today=None):
+    today = today or date.today().isoformat()
+    return ''.join(f'<p class="is-note">{E(n)}</p>' for n, until in rows or [] if today <= until)
+
+
 def notice(slug, today=None):
     """첫 화면 요약 행 아래 한 줄씩(전관 공사·휴관처럼 숫자를 읽기 전에 알아야 할 것). notice = [[글, 이날까지], …]."""
-    today = today or date.today().isoformat()
-    return ''.join(f'<p class="is-note">{E(n)}</p>' for n, until in (get(slug) or {}).get('notice') or [] if today <= until)
+    return notice_html((get(slug) or {}).get('notice'), today)
 
 
 def _size(g):
@@ -207,13 +211,15 @@ def section(slug, name='', google=(), today=None):
 
 
 # ───────── ③ 실전 정보 ─────────
-def apply_faq(faq, pid_of):
-    """faq(pid → 항목들)의 답·키워드를 호텔 안내로 바로잡는다. 리뷰 근거(e·n·nt)는 그대로. pid_of = 슬러그 → pid. 바꾼 개수를 돌려준다."""
+def apply_faq(faq, pid_of, src=None):
+    """faq(pid → 항목들)의 답·키워드를 호텔 안내로 바로잡는다. 리뷰 근거(e·n·nt)는 그대로. pid_of = 슬러그 → pid. 바꾼 개수를 돌려준다.
+    src = 같은 모양의 다른 자료(scripts/hotel_facts.json). 없으면 hotel_guides.json."""
+    src = src or data()
     like, n = {}, 0
     for its in faq.values():
         for it in its:
             like.setdefault(it.get('t'), it)
-    for slug, g in data()['hotels'].items():
+    for slug, g in src['hotels'].items():
         if g.get('draft'):
             continue
         pid = pid_of.get(slug)
@@ -229,7 +235,7 @@ def apply_faq(faq, pid_of):
                 its.append(it)
             it['a'], it['c'] = o['a'], list(o['c'])
             if o.get('src'):
-                it['src'] = f'{o["src"]}에서 확인 · {_dot(g.get("checked") or data()["checked"])}'
+                it['src'] = f'{o["src"]}에서 확인 · {_dot(g.get("checked") or src["checked"])}'
             n += 1
     return n
 

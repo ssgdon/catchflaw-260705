@@ -221,10 +221,17 @@ $(function(){
         qloading = true; render();
         fetch(window.QFULL, {cache: 'force-cache'})
             .then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
-            .then(function(j){
+            .then(txFix).then(function(j){
                 if (window.QCUT) Object.keys(j).forEach(function(c){ j[c] = (j[c] || []).filter(function(q){ return (q.d || '') >= window.QCUT; }); });
                 window.QDATA = j; qfull = true; qloading = false; cb && cb(); })
             .catch(function(){ qloading = false; render(); toast('전체 리뷰를 불러오지 못했어요'); });
+    }
+    // R2에서 받는 전체 리뷰에도 빌드와 같은 번역 고침을 한다(scripts/hotel_facts.json text)
+    function txFix(j){
+        var fx = window.CF_TXFIX; if (!fx) return j;
+        var s = JSON.stringify(j);
+        fx.forEach(function(p){ s = s.split(JSON.stringify(p[0]).slice(1, -1)).join(JSON.stringify(p[1]).slice(1, -1)); });
+        return JSON.parse(s);
     }
     // 임베드 인용문(카테고리당 40건)은 같은 사이트의 정적 JSON(data/q/{pid}.json) — 상세 HTML을 가볍게 하려고(구글 크롤 비용)
     // 2026-10-10 분리. 페이지가 뜬 뒤 미리 받아 두고, 받기 전에 팝업을 열면 '불러오는 중'을 보였다가 그린다.
@@ -415,7 +422,15 @@ $(function(){
         if (!window.CF_FAQR) return Promise.reject();
         faqFetchP = fetch(window.CF_FAQR, {cache: 'force-cache'})
             .then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
-            .then(function(j){ faqFull = j; return j; })
+            .then(txFix).then(function(j){
+                var drop = window.CF_FAQDROP || [];   // 다른 이야기로 확인된 근거(scripts/hotel_facts.json drop)
+                if (drop.length) Object.keys(j).forEach(function(k){
+                    var t = j[k]; if (!t || !t.r) return;
+                    var r = t.r.filter(function(x){ return !drop.some(function(d){ return String(x.q || '').indexOf(d) >= 0; }); });
+                    if (t.n) t.n -= t.r.length - r.length;
+                    t.r = r;
+                });
+                faqFull = j; return j; })
             .catch(function(e){ faqFetchP = null; return Promise.reject(e); });
         return faqFetchP;
     }

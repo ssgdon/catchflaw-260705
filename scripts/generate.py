@@ -34,6 +34,7 @@ def thumb(url):
 
 sys.path.insert(0, os.path.dirname(__file__))
 import og_card   # 공유 미리보기 카드(og:image) — scripts/og_card.py
+import hotel_facts    # 호텔 안내로 확인해 바로잡는 이름·역·실전 정보·번역·휴관 공지 — 글 scripts/hotel_facts.json
 import hotel_guide    # 호텔 편 영상에서 정리한 내용(상세 '묵기 전에 알아 둘 것'·실전 정보 바로잡기·영상) — 글 scripts/hotel_guides.json
 import family_guide   # 아이 동반 안내·맨 위 영상 카드 — 글 scripts/family_picks.json · 영상 scripts/videos.json
 from scoring import compute, CATS as ALL_CATS, SCORED_CATS, CHIP_ONLY_CATS, SUBS, SUB_KEYWORDS, RARE_SUBS, MIN_REVIEWS, RANK_MIN, rec_scores, bayes_rating, SAFE_MULT, DANGER_MULT
@@ -259,6 +260,7 @@ AMENITY_CHIP_ORDER = ['breakfast', 'pool', 'spa_bath', 'kitchen', 'parking', 'fi
                       'restaurant', 'room_service', 'laundry', 'airport_shuttle']
 
 STATION_MAX_WALK = 30   # 도보 30분 넘으면 가까운 역으로 안내하지 않음
+STATION_FIX = {}        # (위도, 경도) → (역, 분). 호텔이 안내하는 값(scripts/hotel_facts.json) — 직선거리 계산보다 먼저, load()가 채운다
 
 def nearest_station(lat, lng):
     """호텔 좌표 → (역이름, 도보분, 직선m). 좌표 없으면 None. 도보분 = ceil(거리m/67)."""
@@ -268,6 +270,10 @@ def nearest_station(lat, lng):
         la, lo = float(lat), float(lng)
     except (TypeError, ValueError):
         return None
+    if (la, lo) in STATION_FIX:
+        ko, walk = STATION_FIX[(la, lo)]
+        s = STATION_BY_KO[ko]
+        return (ko, walk, int(round(haversine_km(la, lo, s['lat'], s['lng']) * 1000.0)))
     best = None
     for s in STATIONS:
         d = haversine_km(la, lo, s['lat'], s['lng']) * 1000.0    # m
@@ -565,6 +571,7 @@ def load():
     # rec_excluded(러브호텔·넷카페·북카페)는 사이트 전면 제외 — 상세 미생성·검색·자동완성·지도·목록 전부 (DETAIL-FIXES-260706 §5)
     #   표시(rec_excluded)가 빠진 채 편입돼도 구글 장소 부제가 러브호텔·넷카페·만화카페면 같이 뺀다(2026-10-10 '완전 배제' 결정)
     hotels_meta = {pid: m for pid, m in hotels_meta.items() if not m.get('rec_excluded') and not EXCL_RX.search(m.get('sub_title') or '')}
+    STATION_FIX.clear(); STATION_FIX.update(hotel_facts.apply_meta(hotels_meta, STATION_BY_KO))   # 호텔 안내로 확인한 이름·주소·좌표·역 시간
     # R2 호스팅 이미지 (images.py 로 수확) + 로컬 폴백 + 가격 파싱
     imgs = {r['place_id']: r for r in (J('images.json') if os.path.exists(os.path.join(SRC, 'images.json')) else [])}
     for pid, m in hotels_meta.items():
@@ -590,8 +597,9 @@ def load():
         m['band'] = price_band(m['krw'])
     seen = [m['price_seen'] for m in hotels_meta.values() if m['price_seen']]
     CITY['price_seen'] = md_ko(max(seen)) if seen else CITY['data_asof']
+    qrows = J('quotes.json')
     quotes = defaultdict(list)
-    for q in J('quotes.json'):
+    for q in qrows:
         quotes[(q['place_id'], q['mcat'])].append(q)
     stars = defaultdict(lambda: {'dist': {i: 0 for i in range(1, 6)}, 'dist_1y': {i: 0 for i in range(1, 6)},
                                  'total': 0, 'low_1y': 0, 'total_1y': 0})
@@ -626,6 +634,11 @@ def load():
     if os.path.exists(os.path.join(SRC, 'faq.json')):
         try: faq = json.load(open(os.path.join(SRC, 'faq.json'), encoding='utf-8')) or {}
         except Exception: faq = {}
+    for its in faq.values():
+        for it in its:
+            it['a'] = re.sub(r'</?b>', '**', it.get('a') or '')   # 답에 섞인 <b>가 글자로 보이던 것(12곳)
+    n_tx, dead = hotel_facts.apply_text(qrows, faq)   # 틀린 번역(원문 대조한 것만)
+    print(f'번역 바로잡기: {n_tx}곳' + (f' · 이제 없는 문장 {len(dead)}개(scripts/hotel_facts.json에서 지워도 돼요): {dead}' if dead else ''))
     # 소셜 콘텐츠 (fetch_social — 네이버 블로그·유튜브 후기). 없으면 빈 dict → 섹션 미노출 (SOCIAL).
     social = {}
     if os.path.exists(os.path.join(SRC, 'social.json')):
@@ -4339,7 +4352,7 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
         window.QPER = {json.dumps(per)};
         window.QDIS = {json.dumps({'n': crit_reviews_1y})};   // 근거 줄의 실망 리뷰 M건 — 팝업 건수와 대조
         window.CF_FAQR = {json.dumps(f'{R2_PUB}/faq_reviews/{pid}.json')};
-        window.CF_PID = {json.dumps(pid)};
+        window.CF_PID = {json.dumps(pid)};{hotel_facts.page_js(SLUG[pid])}
         window.QSUBCAT = {json.dumps(SUB_CAT, ensure_ascii=False)};   // 소분류 → 대분류 (실망 리뷰 모아보기에서 신고 버튼의 현재 분류)
         window.CF_GREVIEWS = 'https://search.google.com/local/reviews?placeid={pid}';
         </script>'''
@@ -4386,7 +4399,7 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
     _g1 = g1y(stars.get(pid)) if h['scored'] else None
     info_gnote = (f'<p class="is-gnote"><span class="seg">최근 1년 구글 <b>★{_g1["avg"]:.1f}</b></span> · '
                   f'<span class="seg">1~2점 리뷰 <b>{_g1["low_txt"]}%</b></span></p>') if _g1 else ''
-    info_gnote += hotel_guide.notice(SLUG[pid])   # 새로 고쳐 다시 연 호텔: 리뷰가 언제 이야기인지 한 줄
+    info_gnote += hotel_facts.notice(SLUG[pid]) + hotel_guide.notice(SLUG[pid])   # 휴관·정전 · 새로 고쳐 다시 연 호텔: 리뷰가 언제 이야기인지 한 줄
     _st_txt = station_short(meta)
     info_meta = (f'<p class="info-meta">{" · ".join(x for x in [E(CITY["ko"]), hstars] if x)}'
                  + (f'{DSEP}<span class="seg">{E(_st_txt)}</span>' if _st_txt else '') + '</p>')
@@ -5488,8 +5501,9 @@ def main():
     _auto = auto_pairs(hotels_meta, H)
     _seen = {frozenset(ab) for ab in _auto}
     PAIRS[:] = _auto + [ab for ab in resolve_pairs(hotels_meta, H) if frozenset(ab) not in _seen]   # 홈 4장 = 자동 상위, 상세 '함께 고민'은 카페 시드까지
+    _nfact = hotel_facts.apply_faq(faq_data, {s: p for p, s in SLUG.items()})
     _nfix = hotel_guide.apply_faq(faq_data, {s: p for p, s in SLUG.items()})   # 호텔 안내로 확인한 답이 리뷰 요약보다 먼저(비교·허브·FAQ 스키마까지 같은 값)
-    print(f'실전 정보 바로잡기: {_nfix}개(scripts/hotel_guides.json)')
+    print(f'실전 정보 바로잡기: {_nfix}개(scripts/hotel_guides.json) · {_nfact}개(scripts/hotel_facts.json)')
     FAQ.clear(); FAQ.update(faq_data or {})
 
     if os.path.exists(OUT): shutil.rmtree(OUT)
