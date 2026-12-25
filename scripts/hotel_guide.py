@@ -405,6 +405,24 @@ def check():
               f"{'있음' if g['video'].get('url') else '없음':>6}  {g.get('checked') or data()['checked']}  {s}{' (작성 중)' if g.get('draft') else ''}{' · 안 올린 사진: ' + ', '.join(miss) if miss else ''}")
 
 
+def _length(url, ep, d):
+    """영상 길이(초). 공개된 유튜브 화면 → 영상 폴더의 완성본 → 이미 적어 둔 값 차례(공개된 편의 완성본은 SSD로 옮겨져 폴더에 없을 수 있다)."""
+    try:
+        q = urllib.request.Request(url.replace('youtu.be/', 'www.youtube.com/watch?v='), headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'ko'})
+        m = re.search(r'"lengthSeconds":"(\d+)"', urllib.request.urlopen(q, timeout=20).read().decode('utf-8', 'replace'))
+        if m:
+            return int(m.group(1))
+    except OSError:
+        pass
+    mp4 = sorted(glob.glob(os.path.join(d, 'out', ep + '_v*_bgm.mp4')), key=os.path.getmtime)
+    if mp4:
+        return round(float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4[-1]], text=True)))
+    v = data()['hotels'][_slug(ep)]['video']
+    if v.get('url') == url and v.get('len'):
+        return _sec(':'.join(re.findall(r'\d+', v['len'])))
+    raise SystemExit(f'{ep}: 영상 길이를 못 읽었어요(유튜브 화면·영상 폴더 모두). 잠시 뒤 다시 돌려 주세요')
+
+
 def set_video(ep, url):
     m = YT_RX.search(url)
     if not m:
@@ -417,8 +435,7 @@ def set_video(ep, url):
     slug, d = _slug(ep), _episode(ep)
     read = lambda n: open(os.path.join(d, 'upload', n), encoding='utf-8').read()
     ch = [[t, l.split(':')[0].strip()] for t, l in re.findall(r'^(\d+:\d\d(?::\d\d)?) (.+)$', read('유튜브_설명.txt'), re.M) if _sec(t)]
-    mp4 = max(glob.glob(os.path.join(d, 'out', ep + '_v*_bgm.mp4')), key=os.path.getmtime)
-    n = round(float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], text=True)))
+    n = _length(url, ep, d)
     v = {'ep': ep, 'url': url, 'date': date.today().isoformat(), 'len': f'{n // 60}분 {n % 60}초', 'title': read('유튜브_제목.txt').splitlines()[0].strip(), 'ch': ch}
     t = open(PATH, encoding='utf-8').read()
     t, k = re.subn(r'"video": \{"ep": "%s".*?\}(?=,\n   "rooms")' % ep, lambda _: '"video": ' + json.dumps(v, ensure_ascii=False), t, flags=re.S)

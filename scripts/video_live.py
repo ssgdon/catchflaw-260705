@@ -68,7 +68,7 @@ def main(ep, url, dry):
     wt = os.path.join(tempfile.gettempdir(), f'catchflaw_video_{ep}_{os.getpid()}')
     git = lambda *a, cwd=wt: subprocess.check_output(['git', *a], cwd=cwd, text=True, encoding='utf-8', stderr=subprocess.DEVNULL).strip()
     git('fetch', '-q', 'origin', 'main', cwd=MAIN)
-    git('worktree', 'add', '--detach', wt, 'origin/main', cwd=MAIN)
+    git('worktree', 'add', '--detach', wt, os.environ.get('CF_VIDEO_BASE', 'origin/main') if dry else 'origin/main', cwd=MAIN)   # 시험(--dry) 때만 다른 브랜치로 볼 수 있다
     try:
         say('최신 사이트 파일로 임시 폴더를 만들었어요')
         shutil.copytree(os.path.join(MAIN, 'data-src'), os.path.join(wt, 'data-src'), dirs_exist_ok=True)
