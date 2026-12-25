@@ -645,7 +645,11 @@ textarea.ov-input{height:96px;resize:none;}
 .lb-prev::before,.lb-next::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;}
 .lb-prev::before{transform:translate(-30%,-50%) rotate(45deg);}
 .lb-next::before{transform:translate(-70%,-50%) rotate(-135deg);}
-.lb-count{position:absolute;left:50%;bottom:calc(var(--sp-6) + env(safe-area-inset-bottom));display:inline-flex;align-items:center;height:var(--h-badge);padding:0 10px;border-radius:var(--radius-chip);background:var(--scrim-photo);transform:translateX(-50%);font-size:var(--fs-micro);line-height:1;font-weight:var(--fw-semi);color:var(--ink-inverse);font-variant-numeric:tabular-nums;}
+.lb-foot{position:absolute;left:var(--sp-4);right:var(--sp-4);bottom:calc(var(--sp-6) + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--ink-inverse);pointer-events:none;}
+.lb-cap{margin:0;font-size:var(--fs-body);line-height:var(--lh-ui);font-weight:var(--fw-semi);word-break:keep-all;}
+.lb-by{margin:var(--sp-1) 0 var(--sp-3);font-size:var(--fs-meta);line-height:var(--lh-ui);}
+.has-cap .lb-stage{bottom:calc(var(--sp-12) * 2.75 + env(safe-area-inset-bottom));}   /* 설명 두 줄 + 출처 + 카운터 자리 */
+.lb-count{display:inline-flex;align-items:center;height:var(--h-badge);padding:0 10px;border-radius:var(--radius-chip);background:var(--scrim-photo);font-size:var(--fs-micro);line-height:1;font-weight:var(--fw-semi);color:var(--ink-inverse);font-variant-numeric:tabular-nums;}
 /* ⑭ 정렬(모바일 C 다이얼로그 '정렬' / PC 앵커 팝오버 280): 행 56 + 1px, 라디오 24 오른쪽, 선택 행 600. 옵션 5개 + '항목별 걱정 적은 순 ›' 2단계(v3 4C search 블록) */
 .lh-sort-box button{position:relative;display:block;width:100%;min-height:56px;padding:var(--sp-3) 40px var(--sp-3) 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;font-size:var(--fs-body);line-height:var(--lh-ui);font-weight:var(--fw-regular);color:var(--ink);white-space:normal;cursor:pointer;}
 .lh-sort-box button:first-child{border-top:0;}
@@ -1003,6 +1007,7 @@ body[data-page=compare] .det-header{position:static;}   /* 고정 머리 하나�
 .vs-topic{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-3);font-size:var(--fs-body);line-height:var(--lh-ui);font-weight:var(--fw-bold);color:var(--ink);}   /* 비교 카드 머리 '기온 vs 나카스 ›' — 누르면 비교 화면 */
 .vs-topic::after{content:"";flex:none;width:8px;height:8px;margin-right:var(--sp-1);border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);}   /* 비교 카드 주제 = 메타 글자('텐진 숙소') */
 .visual .hotel-gallery .gallery-count{position:absolute;z-index:2;right:var(--sp-4);bottom:var(--sp-4);display:inline-flex;align-items:center;height:var(--h-badge);padding:0 var(--sp-2);border-radius:var(--radius-chip);background:var(--scrim-photo);font-size:var(--fs-micro);line-height:1;font-weight:var(--fw-semi);color:var(--ink-inverse);font-variant-numeric:tabular-nums;}   /* 사진 카운터: 26 · 8 · 스크림 + 흰 13/600 */
+.visual .hotel-gallery .gallery-cap{position:absolute;z-index:2;left:var(--sp-4);bottom:var(--sp-4);max-width:calc(100% - 120px);box-sizing:border-box;padding:3px var(--sp-2);overflow:hidden;border-radius:var(--radius-chip);background:var(--scrim-photo);font-size:var(--fs-meta);line-height:var(--lh-ui);font-weight:var(--fw-semi);color:var(--ink-inverse);text-overflow:ellipsis;white-space:nowrap;}   /* 사진 설명(고른 손님 사진만): 카운터와 같은 모양, 왼쪽 */
 
 /* 섹션형 빈 상태(§6-10): 18/700 제목 → 8 → 14 --ink-3 본문 2줄 이내 → 16 → 외곽선 버튼 36. 회색 상자 없음 — 검색 미지원 도시·AI 조건 미달 */
 .empty-sec{padding:var(--sp-8) 0 var(--sp-4);}
@@ -1081,6 +1086,7 @@ body[data-page=compare] .det-header{position:static;}   /* 고정 머리 하나�
     #detail .visual{aspect-ratio:4/3;}
     #detail .visual .hotel-gallery .swiper-pagination{display:none;}
     #detail .visual .hotel-gallery .gallery-count{right:var(--sp-4);bottom:calc(var(--sp-5) + var(--sp-4));}
+    #detail .visual .hotel-gallery .gallery-cap{bottom:calc(var(--sp-5) + var(--sp-4));}
     #detail .content > .information{position:relative;z-index:2;margin-top:calc(var(--sp-5) * -1);border-radius:var(--radius-card) var(--radius-card) 0 0;}
 }
 
@@ -1519,6 +1525,10 @@ body.is-admin #wrapper{background:var(--surface-2);}
 .g-tips{padding-bottom:var(--sp-4);}
 .g-tips li + li{margin-top:var(--sp-4);}
 .g-tips b{display:block;}
+.guide .has-ph{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:var(--sp-4);align-items:start;}   /* 글 왼쪽 · 작은 사진 오른쪽(누르면 크게) */
+.g-ph{display:block;width:100%;padding:0;overflow:hidden;border:0;border-radius:var(--radius-box);background:var(--surface);cursor:zoom-in;}
+.g-ph img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;}
+.g-by{margin:0;padding-top:var(--sp-4);border-top:1px solid var(--line);font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);word-break:keep-all;}
 .g-fold{border-top:1px solid var(--line);}
 .g-fold > summary{display:flex;align-items:center;gap:var(--sp-2);min-height:64px;list-style:none;cursor:pointer;}
 .g-fold > summary::-webkit-details-marker{display:none;}

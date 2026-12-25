@@ -10,12 +10,22 @@ $(function(){
         gtag('event', 'detail_click', {placement: this.getAttribute('data-ga'), block: String($s.attr('id') || $s.attr('class') || '').slice(0, 40), link_url: this.getAttribute('href') || ''});
     });
     $('.hotel-gallery').each(function(i, el){
-        var cnt = el.querySelector('.gallery-count'), total = el.querySelectorAll('.swiper-slide').length;
+        var cnt = el.querySelector('.gallery-count'), cap = el.querySelector('.gallery-cap'), total = el.querySelectorAll('.swiper-slide').length;
+        // 지금 사진 앞뒤 두 장까지만 받는다(나머지는 data-src) + 사진 설명(CF_CAPS, 고른 손님 사진이 있는 호텔만)
+        function show(k){
+            [].forEach.call(el.querySelectorAll('img[data-src]'), function(img){
+                var d = Math.abs(parseInt(img.parentNode.getAttribute('data-i'), 10) - k);
+                if (Math.min(d, total - d) <= 2) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
+            });
+            if (cnt) cnt.textContent = (k + 1) + ' / ' + total;
+            if (cap) { var c = ((window.CF_CAPS || [])[k] || [])[0]; cap.textContent = c || ''; cap.hidden = !c; }
+        }
         new Swiper(el, {slidesPerView:1, spaceBetween:0, loop:true,
             pagination:{el: el.querySelector('.swiper-pagination'), clickable:true},
             observer:true, observeParents:true,
-            on:{slideChange:function(){ if(cnt) cnt.textContent=(this.realIndex+1)+' / '+total; }}
+            on:{slideChange:function(){ show(this.realIndex); }}
         });
+        show(0);
     });
     $('.review-slider, #detail .hotel-slider, .yt-slider').each(function(i, el){
         new Swiper(el, {slidesPerView:'auto', spaceBetween:12, observer:true, observeParents:true});

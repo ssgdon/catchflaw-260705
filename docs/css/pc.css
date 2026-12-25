@@ -325,7 +325,9 @@
     #detail .g-video .fg-vbody{margin-top:var(--sp-4);}
     .g-size{max-width:calc(var(--s, 14)*26px);margin-left:0;gap:0 var(--sp-6);}
     .g-size.is-tight .seg{display:inline-block;}
-    .g-rooms li{display:grid;grid-template-columns:128px auto 1fr;column-gap:var(--sp-3);align-items:baseline;}
+    .g-rooms li:not(.has-ph),.g-rooms .g-tx{display:grid;grid-template-columns:128px auto 1fr;column-gap:var(--sp-3);align-items:baseline;}
+    .guide .has-ph{grid-template-columns:minmax(0,1fr) 144px;gap:var(--sp-6);}
+    .g-ph img{aspect-ratio:4/3;}
     .g-who{font-size:var(--fs-body);}
     .g-note{grid-column:2 / -1;}
     #hub .fg-t{font-size:var(--fs-body);}
