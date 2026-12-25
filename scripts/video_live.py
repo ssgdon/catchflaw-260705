@@ -29,15 +29,27 @@ def fetch(u):
         return ''
 
 
-def pages_now(wt):
-    """상세 슬러그 → (맨 위 사진 수, 실망 확률). 빌드 앞뒤를 견줘 다른 곳이 줄지 않았는지 본다."""
-    out, d = {}, os.path.join(wt, 'docs', 'hotels')
-    for f in os.listdir(d):
-        if f.endswith('.html'):
-            h = open(os.path.join(d, f), encoding='utf-8').read()
-            p = re.search(r'property="og:title" content="[^"]*실망 확률 (\d+)%', h)
-            out[f[:-5]] = (h.count('class="swiper-slide" data-i='), p and p.group(1))
+def _facts(h):
+    p = re.search(r'property="og:title" content="[^"]*실망 확률 (\d+)%', h)
+    return h.count('class="swiper-slide" data-i='), p and p.group(1)
+
+
+def pages_before(wt):
+    """배포돼 있는 상세 슬러그 → (맨 위 사진 수, 실망 확률). 파일 200여 개를 하나씩 열지 않고 git에서 한 번에 읽는다."""
+    names = [n for n in subprocess.check_output(['git', 'ls-tree', '--name-only', 'HEAD', 'docs/hotels/'], cwd=wt, text=True).split() if n.endswith('.html')]
+    raw = subprocess.run(['git', 'cat-file', '--batch'], cwd=wt, input='\n'.join('HEAD:' + n for n in names).encode(), capture_output=True, check=True).stdout
+    out, i = {}, 0
+    for n in names:
+        j = raw.index(b'\n', i)
+        size = int(raw[i:j].split()[2])
+        out[os.path.basename(n)[:-5]] = _facts(raw[j + 1:j + 1 + size].decode('utf-8'))
+        i = j + 2 + size
     return out
+
+
+def pages_after(wt):
+    d = os.path.join(wt, 'docs', 'hotels')
+    return {f[:-5]: _facts(open(os.path.join(d, f), encoding='utf-8').read()) for f in os.listdir(d) if f.endswith('.html')}
 
 
 def wait_live(vid, pages):
@@ -117,7 +129,7 @@ def main(ep, url, dry):
         t = t.replace(mark, mark + '  ' + json.dumps(row, ensure_ascii=False) + ',\n')
         json.loads(t)
         open(cp, 'w', encoding='utf-8', newline='\n').write(t)
-        before = pages_now(wt)
+        before = pages_before(wt)
         say('빌드를 시작해요(1~3분)')
         need('빌드', run(PY, '-W', 'ignore', 'scripts/generate.py'))
         need('가격 파일', run(PY, 'scripts/price_pages.py'))
@@ -131,7 +143,7 @@ def main(ep, url, dry):
             f = os.path.join(wt, 'docs', ('index' if p == '/' else p[1:]) + '.html')
             if vid not in open(f, encoding='utf-8').read():
                 raise SystemExit(f'빌드한 {p}에 영상이 없어요 — 배포하지 않았어요')
-        after = pages_now(wt)
+        after = pages_after(wt)
         bad = [f'{s} 상세가 없어짐' for s in before if s not in after] + [f'{s} 사진 {before[s][0]}→{after[s][0]}장' for s in before if s in after and after[s][0] < before[s][0]]
         if slug and after[slug][1] != before[slug][1]:
             bad.append(f'{slug} 실망 확률 {before[slug][1]}→{after[slug][1]}%')
