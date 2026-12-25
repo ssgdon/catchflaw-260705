@@ -4386,6 +4386,7 @@ def build_detail(pid, meta, h, quotes, stars, city, hotels_meta, H, kr=None, kr_
     _g1 = g1y(stars.get(pid)) if h['scored'] else None
     info_gnote = (f'<p class="is-gnote"><span class="seg">최근 1년 구글 <b>★{_g1["avg"]:.1f}</b></span> · '
                   f'<span class="seg">1~2점 리뷰 <b>{_g1["low_txt"]}%</b></span></p>') if _g1 else ''
+    info_gnote += hotel_guide.notice(SLUG[pid])   # 새로 고쳐 다시 연 호텔: 리뷰가 언제 이야기인지 한 줄
     _st_txt = station_short(meta)
     info_meta = (f'<p class="info-meta">{" · ".join(x for x in [E(CITY["ko"]), hstars] if x)}'
                  + (f'{DSEP}<span class="seg">{E(_st_txt)}</span>' if _st_txt else '') + '</p>')

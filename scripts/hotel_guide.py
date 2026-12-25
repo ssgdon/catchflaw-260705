@@ -111,6 +111,12 @@ def _video_html(v):
             </div>'''
 
 
+def notice(slug, today=None):
+    """첫 화면 요약 행 아래 한 줄씩(전관 공사·휴관처럼 숫자를 읽기 전에 알아야 할 것). notice = [[글, 이날까지], …]."""
+    today = today or date.today().isoformat()
+    return ''.join(f'<p class="is-note">{E(n)}</p>' for n, until in (get(slug) or {}).get('notice') or [] if today <= until)
+
+
 def _size(g):
     """방 넓이를 같은 비율로 그린 그림. 롱폼 E18 '제일 작은 2인실, 같은 비율로 그리면'(stage_real size)과 같은 모양:
     네모 = 방(정사각형으로 바꿔 그림), 안의 작은 네모 = 폭 1.4×길이 2m 침대. 칸 폭이 방의 한 변에 비례해 화면 폭을 채운다.

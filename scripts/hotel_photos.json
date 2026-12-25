@@ -1,4 +1,18 @@
 {
+ "canal-city-fukuoka-washington-hotel": {
+  "dbl": {"src": "2026-12-12_FkxRRAB_0", "key": "guide/canal-city-fukuoka-washington-hotel/dbl-b46e3a99", "w": 480, "h": 360},
+  "trio": {"src": "2026-12-01_VQxRRAB_2", "key": "guide/canal-city-fukuoka-washington-hotel/trio-31cf3221", "w": 480, "h": 360},
+  "trio2": {"src": "2026-12-01_VQxRRAB_1", "key": "guide/canal-city-fukuoka-washington-hotel/trio2-2b6e94cd", "w": 360, "h": 480},
+  "lobby": {"src": "2026-11-03_VEyYxAB_0", "key": "guide/canal-city-fukuoka-washington-hotel/lobby-21e70ce5", "w": 480, "h": 480},
+  "entrance": {"src": "2026-12-01_VQxRRAB_3", "key": "guide/canal-city-fukuoka-washington-hotel/entrance-519b440e", "w": 360, "h": 480},
+  "wall": {"src": "2026-11-30_GFXYxAB_0", "key": "guide/canal-city-fukuoka-washington-hotel/wall-1c7fc1a6", "w": 480, "h": 360},
+  "lounge": {"src": "2026-12-05_1UyYxAB_0", "key": "guide/canal-city-fukuoka-washington-hotel/lounge-4f35f946", "w": 480, "h": 360},
+  "bag": {"src": "2026-11-06_lFYYxAB_1", "key": "guide/canal-city-fukuoka-washington-hotel/bag-c8bf9d9b", "w": 270, "h": 480},
+  "fountain": {"src": "2026-12-11_ExWRRAB_1", "key": "guide/canal-city-fukuoka-washington-hotel/fountain-692ab9c7", "w": 360, "h": 480},
+  "window": {"src": "2026-12-17_FpIYxAB_0", "key": "guide/canal-city-fukuoka-washington-hotel/window-3e3e4af7", "w": 360, "h": 480},
+  "bf": {"src": "2026-12-20_E1FRRAB_0", "key": "guide/canal-city-fukuoka-washington-hotel/bf-3d11aa1b", "w": 480, "h": 270},
+  "canal": {"src": "2026-12-11_ExWRRAB_0", "key": "guide/canal-city-fukuoka-washington-hotel/canal-f99321c9", "w": 360, "h": 480}
+ },
  "comfort-hotel-hakata": {
   "lobby": {"src": "2026-12-07_mNVRRAB_1", "key": "guide/comfort-hotel-hakata/lobby-e29607c1", "w": 480, "h": 360},
   "double": {"src": "2026-09-20_WIzYxAB_0", "key": "guide/comfort-hotel-hakata/double-c1304d1d", "w": 360, "h": 480},
@@ -29,6 +43,20 @@
   "washer": {"src": "2026-01-29_2FVRRAB_1", "key": "guide/cross-life-hakata-tenjin/washer-2d7a4fa0", "w": 360, "h": 480},
   "sign": {"src": "2026-02-25_lkxRRAB_0", "key": "guide/cross-life-hakata-tenjin/sign-e1e60f78", "w": 360, "h": 480}
  },
+ "hotel-monte-hermana-fukuoka": {
+  "twin": {"src": "2026-04-18_FUwRRAB_1", "key": "guide/hotel-monte-hermana-fukuoka/twin-bfd5aa78", "w": 216, "h": 480},
+  "cases": {"src": "2026-03-16_k5FRRAB_2", "key": "guide/hotel-monte-hermana-fukuoka/cases-40d8b7ca", "w": 480, "h": 360},
+  "dbl": {"src": "2026-11-29_FFVRRAB_0", "key": "guide/hotel-monte-hermana-fukuoka/dbl-8f248614", "w": 480, "h": 360},
+  "wood": {"src": "2026-05-13_VdrRRAB_1", "key": "guide/hotel-monte-hermana-fukuoka/wood-b5da02e2", "w": 480, "h": 360},
+  "night": {"src": "2026-12-13_FZIYxAB_0", "key": "guide/hotel-monte-hermana-fukuoka/night-1a044aa5", "w": 480, "h": 429},
+  "bath": {"src": "2026-03-29_FFsRRAB_2", "key": "guide/hotel-monte-hermana-fukuoka/bath-76d6b7af", "w": 360, "h": 480},
+  "closet": {"src": "2026-03-29_FFsRRAB_1", "key": "guide/hotel-monte-hermana-fukuoka/closet-0cbf931c", "w": 360, "h": 480},
+  "bfroom": {"src": "2026-03-28_1NHYxAB_2", "key": "guide/hotel-monte-hermana-fukuoka/bfroom-562d4c71", "w": 480, "h": 378},
+  "remote": {"src": "2026-08-14_2FuYxAB_0", "key": "guide/hotel-monte-hermana-fukuoka/remote-9051a05a", "w": 270, "h": 480},
+  "hall": {"src": "2026-07-28_2NYYxAB_0", "key": "guide/hotel-monte-hermana-fukuoka/hall-747679c8", "w": 360, "h": 480},
+  "scale": {"src": "2026-09-04_U0wRRAB_3", "key": "guide/hotel-monte-hermana-fukuoka/scale-10be29ca", "w": 360, "h": 480},
+  "view": {"src": "2026-04-18_FUwRRAB_0", "key": "guide/hotel-monte-hermana-fukuoka/view-061ff711", "w": 216, "h": 480}
+ },
  "hotel-monterey-fukuoka": {
   "front": {"src": "2026-05-01_GVrRRAB_0", "key": "guide/hotel-monterey-fukuoka/front-2bf703ef", "w": 480, "h": 360},
   "night": {"src": "2026-01-15_FJYYxAB_0", "key": "guide/hotel-monterey-fukuoka/night-a8b7d562", "w": 360, "h": 480},
@@ -42,6 +70,23 @@
   "bfsign": {"src": "2026-07-03_lVsRRAB_0", "key": "guide/hotel-monterey-fukuoka/bfsign-701ba90d", "w": 480, "h": 360},
   "key": {"src": "2026-01-18_FZtYxAB_0", "key": "guide/hotel-monterey-fukuoka/key-a818cd84", "w": 360, "h": 480},
   "coffee": {"src": "2026-06-05_1RIYxAB_0", "key": "guide/hotel-monterey-fukuoka/coffee-76709d1a", "w": 360, "h": 480}
+ },
+ "hotel-monterey-la-soeur-fukuoka": {
+  "twin": {"src": "2026-05-19_zBRRRAB_0", "key": "guide/hotel-monterey-la-soeur-fukuoka/twin-07a87dcf", "w": 360, "h": 480},
+  "twin2": {"src": "2026-05-04_2QyYxAB_0", "key": "guide/hotel-monterey-la-soeur-fukuoka/twin2-1ef0acef", "w": 360, "h": 480},
+  "corner": {"src": "2026-07-02_VpWRRAB_0", "key": "guide/hotel-monterey-la-soeur-fukuoka/corner-c93ef66b", "w": 360, "h": 480},
+  "triple": {"src": "2026-09-07_FNFRRAB_0", "key": "guide/hotel-monterey-la-soeur-fukuoka/triple-b14a9031", "w": 270, "h": 480},
+  "dbl": {"src": "2026-12-02_GVIYxAB_2", "key": "guide/hotel-monterey-la-soeur-fukuoka/dbl-213e145e", "w": 480, "h": 270},
+  "bath": {"src": "2026-12-02_GVIYxAB_3", "key": "guide/hotel-monterey-la-soeur-fukuoka/bath-58889466", "w": 270, "h": 480},
+  "bath2": {"src": "2026-12-10_VdrRRAB_0", "key": "guide/hotel-monterey-la-soeur-fukuoka/bath2-8b9be123", "w": 360, "h": 480},
+  "day": {"src": "2026-04-04_FNtYxAB_0", "key": "guide/hotel-monterey-la-soeur-fukuoka/day-4c789241", "w": 252, "h": 480},
+  "night": {"src": "2026-08-15_U0yYxAB_0", "key": "guide/hotel-monterey-la-soeur-fukuoka/night-426524cb", "w": 270, "h": 480},
+  "lobby": {"src": "2026-07-08_mNWRRAB_1", "key": "guide/hotel-monterey-la-soeur-fukuoka/lobby-fd51b74c", "w": 480, "h": 360},
+  "lounge": {"src": "2026-05-15_1NsRRAB_3", "key": "guide/hotel-monterey-la-soeur-fukuoka/lounge-3ea99304", "w": 480, "h": 360},
+  "seven": {"src": "2026-02-25_mMyYxAB_1", "key": "guide/hotel-monterey-la-soeur-fukuoka/seven-8b944b36", "w": 360, "h": 480},
+  "yatai": {"src": "2026-03-22_lVXYxAB_1", "key": "guide/hotel-monterey-la-soeur-fukuoka/yatai-6fff7717", "w": 270, "h": 480},
+  "bf": {"src": "2026-07-11_GRVRRAB_3", "key": "guide/hotel-monterey-la-soeur-fukuoka/bf-782723c1", "w": 480, "h": 360},
+  "hall": {"src": "2026-07-08_mNWRRAB_2", "key": "guide/hotel-monterey-la-soeur-fukuoka/hall-b589c7cd", "w": 360, "h": 480}
  },
  "hotel-oriental-express-fukuoka-tenjin": {
   "front": {"src": "2026-08-03_WNFRRAB_0", "key": "guide/hotel-oriental-express-fukuoka-tenjin/front-82a13c55", "w": 360, "h": 480},
@@ -116,6 +161,29 @@
   "dining": {"src": "2026-04-19_FoxRRAB_0", "key": "guide/nishitetsu-hotel-croom-hakata/dining-e98011cd", "w": 480, "h": 360},
   "view": {"src": "2025-12-26_FpXYxAB_0", "key": "guide/nishitetsu-hotel-croom-hakata/view-4025fc8a", "w": 480, "h": 360},
   "washer": {"src": "2026-03-08_05FRRAB_3", "key": "guide/nishitetsu-hotel-croom-hakata/washer-0e7e6fd5", "w": 172, "h": 480}
+ },
+ "richmond-hotel-fukuoka-tenjin": {
+  "front": {"src": "2026-06-23_mVHYxAB_0", "key": "guide/richmond-hotel-fukuoka-tenjin/front-56cb7a1d", "w": 360, "h": 480},
+  "night": {"src": "2026-06-13_U5YYxAB_0", "key": "guide/richmond-hotel-fukuoka-tenjin/night-da4f93b9", "w": 360, "h": 480},
+  "street": {"src": "2026-07-18_VpXYxAB_0", "key": "guide/richmond-hotel-fukuoka-tenjin/street-269ab321", "w": 360, "h": 480}
+ },
+ "richmond-hotel-tenjin-nishidori": {
+  "mod": {"src": "2026-10-30_VVIYxAB_1", "key": "guide/richmond-hotel-tenjin-nishidori/mod-09c62070", "w": 360, "h": 480},
+  "sup": {"src": "2026-06-26_U0yYxAB_0", "key": "guide/richmond-hotel-tenjin-nishidori/sup-55ae44ad", "w": 480, "h": 360},
+  "trio": {"src": "2026-01-03_FVIYxAB_0", "key": "guide/richmond-hotel-tenjin-nishidori/trio-77136b93", "w": 480, "h": 360},
+  "twin": {"src": "2026-11-05_GNYYxAB_0", "key": "guide/richmond-hotel-tenjin-nishidori/twin-ca2781cd", "w": 480, "h": 360},
+  "tub": {"src": "2026-06-26_U0yYxAB_2", "key": "guide/richmond-hotel-tenjin-nishidori/tub-b47a418f", "w": 360, "h": 480},
+  "sink": {"src": "2026-06-26_U0yYxAB_1", "key": "guide/richmond-hotel-tenjin-nishidori/sink-5f311c24", "w": 360, "h": 480},
+  "unit": {"src": "2026-10-30_VVIYxAB_0", "key": "guide/richmond-hotel-tenjin-nishidori/unit-d1939679", "w": 360, "h": 480},
+  "front": {"src": "2026-12-18_lIzYxAB_0", "key": "guide/richmond-hotel-tenjin-nishidori/front-cbbf8c80", "w": 360, "h": 480},
+  "night": {"src": "2026-06-28_VIyYxAB_0", "key": "guide/richmond-hotel-tenjin-nishidori/night-cbc3db5b", "w": 360, "h": 480},
+  "lobby": {"src": "2026-06-28_VIyYxAB_2", "key": "guide/richmond-hotel-tenjin-nishidori/lobby-0aa29da5", "w": 480, "h": 360},
+  "lounge": {"src": "2026-03-02_GRFRRAB_2", "key": "guide/richmond-hotel-tenjin-nishidori/lounge-830a089f", "w": 480, "h": 360},
+  "kiosk": {"src": "2026-06-28_VIyYxAB_3", "key": "guide/richmond-hotel-tenjin-nishidori/kiosk-f4421c67", "w": 480, "h": 360},
+  "bf": {"src": "2026-02-26_mVWRRAB_1", "key": "guide/richmond-hotel-tenjin-nishidori/bf-37d435fb", "w": 360, "h": 480},
+  "water": {"src": "2026-10-30_2FXYxAB_2", "key": "guide/richmond-hotel-tenjin-nishidori/water-4995057e", "w": 360, "h": 480},
+  "amenity": {"src": "2026-10-30_2FXYxAB_3", "key": "guide/richmond-hotel-tenjin-nishidori/amenity-1595c3bd", "w": 360, "h": 480},
+  "hall": {"src": "2026-05-13_mNXYxAB_1", "key": "guide/richmond-hotel-tenjin-nishidori/hall-12794400", "w": 360, "h": 480}
  },
  "the-basics-fukuoka": {
   "front": {"src": "2026-12-14_3NBRRAB_1", "key": "guide/the-basics-fukuoka/front-624cded8", "w": 480, "h": 360},

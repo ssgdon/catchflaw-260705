@@ -5,10 +5,12 @@
 
 호텔 편 = 그 호텔 상세 '묵기 전에 알아 둘 것' 맨 위(scripts/hotel_guides.json), 테마편 = scripts/videos.json의 pages에 적은 화면.
 다른 세션과 부딪치지 않게 최신 origin/main으로 임시 worktree를 만들어 거기서 하고 끝나면 지운다. 실패하면 아무것도 올리지 않고 0이 아닌 값으로 끝난다.
+배포 기록(scripts/changes.json)에도 한 줄 적는다. 상세 페이지가 줄거나 사진이 줄거나 그 호텔의 실망 확률이 달라지면 올리지 않는다.
 비공개·예약 영상은 거절하고, 이미 사이트에 나와 있으면 아무것도 하지 않는다. 비용·유튜브 쪽 변경 없음."""
 import json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
-sys.stdout.reconfigure(encoding='utf-8')
+for _s in (sys.stdout, sys.stderr):
+    _s.reconfigure(encoding='utf-8')
 SITE = 'https://catchflaw.com'
 MAIN = os.path.dirname(subprocess.check_output(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
                                                cwd=os.path.dirname(os.path.abspath(__file__)), text=True).strip())
@@ -25,6 +27,26 @@ def fetch(u):
         return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache'}), timeout=30).read().decode('utf-8', 'replace')
     except Exception:
         return ''
+
+
+def pages_now(wt):
+    """상세 슬러그 → (맨 위 사진 수, 실망 확률). 빌드 앞뒤를 견줘 다른 곳이 줄지 않았는지 본다."""
+    out, d = {}, os.path.join(wt, 'docs', 'hotels')
+    for f in os.listdir(d):
+        if f.endswith('.html'):
+            h = open(os.path.join(d, f), encoding='utf-8').read()
+            p = re.search(r'property="og:title" content="[^"]*실망 확률 (\d+)%', h)
+            out[f[:-5]] = (h.count('class="swiper-slide" data-i='), p and p.group(1))
+    return out
+
+
+def wait_live(vid, pages):
+    end = time.time() + 480
+    while not all(vid in fetch(SITE + p) for p in pages):
+        if time.time() > end:
+            raise SystemExit('올렸지만 8분 안에 실제 주소에 안 나왔어요: ' + ', '.join(SITE + p for p in pages))
+        time.sleep(10)
+    say('실제 주소에 나왔어요: ' + ', '.join(SITE + p for p in pages))
 
 
 def env():
@@ -81,6 +103,21 @@ def main(ep, url, dry):
             assert k == 1, k
             json.loads(t)
             open(vp, 'w', encoding='utf-8', newline='\n').write(t)
+        if not git('status', '--porcelain', '--', src) and not dry:   # 앞서 올렸는데 실제 주소에 아직 안 나온 경우 — 다시 올리지 않고 기다려 본다
+            say('이 영상은 이미 올려 둔 상태예요. 실제 주소만 확인해요(최대 8분)')
+            wait_live(vid, pages)
+            return
+        git('add', src)
+        git('commit', '-q', '--allow-empty', '-m', f'content: {ep} 유튜브 영상을 {", ".join(pages)}에 ({vid})', '-m', TRAILER)
+        cp = os.path.join(wt, 'scripts', 'changes.json')
+        t, mark = open(cp, encoding='utf-8').read(), ' "changes": [\n'
+        assert t.count(mark) == 1
+        row = {'date': time.strftime('%Y-%m-%d'), 'commit': git('rev-parse', '--short=8', 'HEAD'), 'title': f'{ep} 유튜브 영상을 사이트에 — {", ".join(pages)}',
+               'what': f'공개된 영상({url})을 {", ".join(pages)}에 넣었다. 다른 화면은 그대로', 'watch': ['scroll90_rate', 'tab_rate', 'cta_rate'], 'doc': 'UI-STANDARDS.md'}
+        t = t.replace(mark, mark + '  ' + json.dumps(row, ensure_ascii=False) + ',\n')
+        json.loads(t)
+        open(cp, 'w', encoding='utf-8', newline='\n').write(t)
+        before = pages_now(wt)
         say('빌드를 시작해요(1~3분)')
         need('빌드', run(PY, '-W', 'ignore', 'scripts/generate.py'))
         need('가격 파일', run(PY, 'scripts/price_pages.py'))
@@ -94,23 +131,25 @@ def main(ep, url, dry):
             f = os.path.join(wt, 'docs', ('index' if p == '/' else p[1:]) + '.html')
             if vid not in open(f, encoding='utf-8').read():
                 raise SystemExit(f'빌드한 {p}에 영상이 없어요 — 배포하지 않았어요')
-        say('빌드와 검사를 통과했어요')
+        after = pages_now(wt)
+        bad = [f'{s} 상세가 없어짐' for s in before if s not in after] + [f'{s} 사진 {before[s][0]}→{after[s][0]}장' for s in before if s in after and after[s][0] < before[s][0]]
+        if slug and after[slug][1] != before[slug][1]:
+            bad.append(f'{slug} 실망 확률 {before[slug][1]}→{after[slug][1]}%')
+        if bad:
+            raise SystemExit('지금 사이트와 달라지는 것이 있어서 배포하지 않았어요: ' + ', '.join(bad[:10]))
+        say(f'빌드와 검사를 통과했어요(상세 {len(after)}곳, 줄어든 사진 없음)')
         if dry:
-            say('시험이라 여기서 멈춰요. 바뀐 원본: ' + git('diff', '--stat', '--', 'scripts').replace('\n', ' · ')[:300])
+            say('시험이라 여기서 멈춰요. 바뀐 원본: ' + git('diff', '--stat', base, '--', 'scripts').replace('\n', ' · ')[:300])
             return
-        git('add', src, 'docs')
-        git('commit', '-q', '-m', f'content: {ep} 유튜브 영상을 {", ".join(pages)}에 ({vid})', '-m', TRAILER)
+        git('add', 'scripts/changes.json', 'docs')
+        git('commit', '-q', '-m', f'build: {ep} 영상 재빌드 ({row["commit"]})', '-m', TRAILER)
         git('fetch', '-q', 'origin', 'main')
         if git('rev-parse', 'origin/main') != base:
             raise SystemExit('빌드하는 동안 다른 배포가 먼저 올라갔어요 — 배포하지 않았어요. 같은 명령을 다시 돌리면 돼요')
         git('push', '-q', 'origin', 'HEAD:main')
         say('올렸어요. 실제 주소를 확인해요(최대 8분)')
-        end = time.time() + 480
-        while not all(vid in fetch(SITE + p) for p in pages):
-            if time.time() > end:
-                raise SystemExit('올렸지만 8분 안에 실제 주소에 안 나왔어요: ' + ', '.join(SITE + p for p in pages))
-            time.sleep(10)
-        say('확인했어요: ' + ', '.join(SITE + p for p in pages))
+        wait_live(vid, pages)
+        say(f'배포 커밋: {row["commit"]}')
         r = run(sys.executable, '-W', 'ignore', 'scripts/indexnow.py')
         say('검색엔진 알림 ' + ('보냈어요' if r.returncode == 0 else '실패(사이트는 정상)'))
     finally:
