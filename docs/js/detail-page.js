@@ -519,22 +519,7 @@ $(function(){
         $('.nb-card.nb-hidden').removeClass('nb-hidden');
         $(this).remove();
     });
-
-    // 유튜브: 썸네일 탭 → 그 자리에서 플레이어 교체(자동재생, 이탈 없음)
-    $(document).on('click', '.yt-card', function(){
-        var $c = $(this);
-        if ($c.hasClass('is-playing')) return;
-        var vid = $c.data('vid');
-        if (typeof gtag === 'function') {
-            var hh2 = window.CF_HOTEL || {};
-            gtag('event', 'video_play', {hotel_name: hh2.name || '', hotel_id: hh2.pid || '', video_id: vid, video_title: $c.data('title') || ''});
-        }
-        $c.addClass('is-playing');
-        $c.find('.yt-thumb').html('<iframe src="https://www.youtube-nocookie.com/embed/' + vid
-            + '?autoplay=1&playsinline=1&rel=0" title="YouTube" frameborder="0" '
-            + 'allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>');
-    });
-});
+});   // 유튜브 카드(.yt-card) 재생은 js/common.js — 첫 화면·허브 맨 위 영상과 같이 쓴다(2026-12-25)
 
 // ───── 리스크 아코디언 + 레이더 칩 + 한국인 필터 (§2-e·§3-b·§4·§5) ─────
 $(function(){

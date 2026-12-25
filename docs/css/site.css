@@ -2631,3 +2631,29 @@ body.is-admin #wrapper{background:var(--surface-2);}
 .btn-sm.cmp-btn::after{content:"";position:absolute;inset:-4px 0;}
 #detail .det-next .hrow--photo:first-child{padding-top:0;}
 #detail .det-next .hrows + .btn-gray{margin-top:var(--sp-2);}
+.fg-video .yt-card{border-radius:var(--radius-img);}
+.fg-video .yt-thumb{border-radius:var(--radius-img);}
+.fg-video .yt-play{width:64px;height:44px;}
+.fg-vbody{margin-top:var(--sp-3);word-break:keep-all;}
+.fg-vt{font-size:var(--fs-body);line-height:var(--lh-ui);font-weight:var(--fw-semi);color:var(--ink);}
+.fg-vm{margin-top:var(--sp-1);font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink-3);}
+.fg-vpts{display:none;}
+#main .fg-video{margin-bottom:var(--sp-6);}
+#hub .fg-video{margin-top:var(--sp-5);}
+.hrow--photo .fg-age{align-self:flex-start;}
+#hub .hrow--photo:first-child{padding-top:0;}
+.fg-why{grid-column:1 / -1;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);}
+.fg-why span{display:block;margin-top:var(--sp-1);color:var(--ink-3);}   
+.hrow--photo:has(.fg-why) .hrow-photo{grid-row:1;}
+.fg-t{width:100%;border-collapse:collapse;font-size:var(--fs-meta);line-height:var(--lh-ui);color:var(--ink);word-break:keep-all;}
+.fg-t th,.fg-t td{padding:var(--sp-3) var(--sp-3) var(--sp-3) 0;border-top:1px solid var(--line);font-weight:var(--fw-regular);text-align:left;vertical-align:top;}
+.fg-t thead th{padding-top:0;border-top:0;color:var(--ink-3);vertical-align:bottom;}
+.fg-t tbody th{font-weight:var(--fw-semi);}
+.fg-t .fg-num{padding-right:0;text-align:right;font-variant-numeric:tabular-nums;}
+.fg-note{margin-top:var(--sp-3);font-size:var(--fs-meta);line-height:var(--lh-body);color:var(--ink-3);}
+.fg-say{margin:0;padding:0;list-style:none;}
+.fg-say li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);min-height:64px;padding:var(--sp-3) 0;}
+.fg-say li + li{border-top:1px solid var(--line);}
+.fg-say-t{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;font-size:var(--fs-body);line-height:var(--lh-ui);color:var(--ink);}
+.fg-say-t small{font-size:var(--fs-meta);color:var(--ink-3);}
+.fg-say .btn-gray{flex:none;}

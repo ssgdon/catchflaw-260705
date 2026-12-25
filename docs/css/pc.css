@@ -312,4 +312,16 @@
     #admin .ad-kv dt:first-child{padding-top:var(--sp-3);}
     #admin .ad-kv dd{padding:var(--sp-3) 0;}
     #admin .ad-kv dt:nth-last-of-type(1){border-bottom:0;}
+    /* 맨 위 영상(.fg-video): 왼쪽 영상 560 · 오른쪽 제목 22 + 요점 목록 */
+    .fg-video{display:grid;grid-template-columns:560px minmax(0,1fr);column-gap:var(--sp-8);align-items:center;}
+    .fg-video .fg-vbody{margin-top:0;}
+    .fg-video .fg-vt{font-size:var(--fs-h2);line-height:var(--lh-title);font-weight:var(--fw-bold);letter-spacing:var(--ls-title);}
+    .fg-video .fg-vpts{display:block;margin:var(--sp-4) 0 0;padding-left:var(--sp-5);list-style:disc;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);}
+    .fg-video .fg-vpts li{list-style:disc;}
+    .fg-video .fg-vpts li + li{margin-top:var(--sp-2);}
+    #hub .fg-t,#hub .fg-say,#hub .fg-note{max-width:736px;}   /* 읽는 폭 */
+    #hub .fg-t{font-size:var(--fs-body);}
+    #hub .hrow--photo{grid-template-columns:160px minmax(0,1fr);column-gap:var(--sp-5);row-gap:var(--sp-2);}   /* PC: 글을 사진 오른쪽에 모두 */
+    #hub .hrow--photo .hrow-photo{grid-row:1 / 3;}
+    #hub .hrow--photo .fg-why{grid-column:2;max-width:736px;}
 }
