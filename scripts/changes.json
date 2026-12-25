@@ -1,8 +1,8 @@
 {
  "_doc": "배포 기록 정본(ADMIN-DESIGN §4-2). 배포하는 세션이 changes 맨 위에 1건 추가한다: date(배포일 KST) · commit · title · what(바뀐 것 한 줄) · watch(pipeline/admin_export.py METRICS 이름) · doc(설계서). 관리자 페이지 '변경 전후'가 배포일 전 14일 / 다음 날부터 14일을 비교한다. pending = 설계서에서 아직 안 한 것(title · from · why · needs).",
  "changes": [
-  {"date": "2026-12-26", "commit": "7cb7bfa3", "title": "칸데오 텐진 대욕장 공사 안내 · 코코 텐진 손님 얼굴 사진 빼기",
-   "what": "칸데오 후쿠오카 텐진 첫 화면에 2027년 1월 4~15일 대욕장·조식 쉼과 2월까지 남은 공사를 적었다. 코코 호텔 후쿠오카 텐진은 손님 얼굴이 크게 나온 사진 한 장을 뺐다(10장 → 9장). 숫자는 그대로",
+  {"date": "2026-12-26", "commit": "7cb7bfa3", "title": "칸데오 텐진 대욕장 공사 안내 · 코코 텐진·도큐 스테이 하카타 얼굴 사진 빼기",
+   "what": "칸데오 후쿠오카 텐진 첫 화면에 2027년 1월 4~15일 대욕장·조식 쉼과 2월까지 남은 공사를 적었다. 코코 호텔 후쿠오카 텐진과 도큐 스테이 하카타는 사람 얼굴이 크게 나온 사진을 한 장씩 뺐다(10장 → 9장). 숫자는 그대로",
    "watch": ["scroll90_rate", "tab_rate", "cta_rate"],
    "doc": "scripts/hotel_facts.py"},
   {"date": "2026-12-25", "commit": "beea3d0a", "title": "E26 유튜브 영상을 사이트에 — /best/bath", "what": "공개된 영상(https://youtu.be/qHvX7VDRLLY)을 /best/bath에 넣었다. 다른 화면은 그대로", "watch": ["scroll90_rate", "tab_rate", "cta_rate"], "doc": "UI-STANDARDS.md"},
