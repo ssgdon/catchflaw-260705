@@ -12,7 +12,7 @@
 - **콘텐츠(롱폼 영상)**: `content/longform/`(git 제외). 영상 요청은 스킬 `longform-video`가 처리하고, 제작 규칙 정본은 `content/longform/PLAYBOOK.md`(썸네일 먼저 컨펌 → 기획안 → Opus 제작 세션 → 검수 → 고정 댓글 형식).
 - **마케팅(미추적·로컬)**: `marketing/`(blog·insta·backlinks). 외부 링크·언급 게시 꾸러미는 `marketing/backlinks/README.md`(사이트별 원고·공개 데이터셋 `04_dataset/build_dataset.py`·티스토리 백링크 가이드), 파생물 링크 규칙 정본은 `content/longform/PLAYBOOK.md` §8.
 - **히스토리(gitignored)**: `archive/`(설계문서·구 스크립트·1회성).
-- 배포: GitHub `ssgdon/catchflaw-260705` → **Cloudflare**가 `docs/`를 정적 서빙(`wrangler.toml [assets] directory=./docs`, `html_handling=none`). push → 자동 배포. 도메인 catchflaw.com.
+- 배포: GitHub `ssgdon/catchflaw-260705` → **Cloudflare**가 `docs/`를 정적 서빙(`wrangler.toml [assets] directory=./docs`, `html_handling=none`). push → 자동 배포. 도메인 catchflaw.com. 빌드에는 Windows 사용자 환경 변수 `CF_CONTACT_EMAIL`(사이트 문의 이메일)이 있어야 한다(2026-12-25, 코드에는 주소를 적지 않는다). 새 PC에서는 운영자가 PowerShell에서 `[Environment]::SetEnvironmentVariable('CF_CONTACT_EMAIL', '주소', 'User')`로 한 번 넣는다. 없으면 docs를 건드리기 전에 빌드가 멈춘다.
 
 ## 프론트 규칙
 

@@ -100,7 +100,20 @@ def rank_text(pctl_worse):
     if pctl_worse > 25: return f'{CITY["ko"]} 호텔 중 중간쯤'
     if pctl_worse > 10: return f'{CITY["ko"]} 호텔 중 많은 편'
     return f'{CITY["ko"]}에서 가장 많은 편'
-CONTACT_EMAIL = 'fibinc8967@gmail.com'   # 정정·이의제기 창구 (LEGAL-SOFTEN §2-a)
+def _contact_email():
+    """정정·이의제기 창구 이메일(LEGAL-SOFTEN §2-a) = 사용자 환경 변수 CF_CONTACT_EMAIL (2026-12-25 코드에서 뺌, 값은 운영자가 직접 넣는다).
+       창을 새로 열지 않아도 되게, 지금 프로세스에 없으면 Windows 사용자 환경 변수를 바로 읽는다. 없으면 docs/를 건드리기 전에 멈춘다."""
+    v = os.environ.get('CF_CONTACT_EMAIL', '')
+    if not v and sys.platform == 'win32':
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment') as k: v = winreg.QueryValueEx(k, 'CF_CONTACT_EMAIL')[0]
+        except OSError: pass
+    v = v.strip()
+    if not re.fullmatch(r'[\w.+-]+@[\w-]+(\.[\w-]+)+', v):
+        raise SystemExit('빌드 중단: 환경 변수 CF_CONTACT_EMAIL(사이트 문의 이메일)이 없거나 이메일 모양이 아니에요 — 넣는 법은 CLAUDE.md 배포 줄')
+    return v
+CONTACT_EMAIL = _contact_email()
 # ── 구조화 데이터 공용 (SEO-GOOGLE-DESIGN §3-4): 운영 주체·사이트 @id, 호텔별 갱신일 ──
 SOCIAL_LINKS = ['https://www.youtube.com/channel/UCoySmjKYzKxd_CjExL_asYw', 'https://www.instagram.com/catchflaw.ai/',
                 'https://www.threads.com/@catchflaw.ai']   # 공식 채널(2026-11-05 사용자 확정) — Organization.sameAs
