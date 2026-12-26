@@ -1,6 +1,10 @@
 {
  "_doc": "배포 기록 정본(ADMIN-DESIGN §4-2). 배포하는 세션이 changes 맨 위에 1건 추가한다: date(배포일 KST) · commit · title · what(바뀐 것 한 줄) · watch(pipeline/admin_export.py METRICS 이름) · doc(설계서). 관리자 페이지 '변경 전후'가 배포일 전 14일 / 다음 날부터 14일을 비교한다. pending = 설계서에서 아직 안 한 것(title · from · why · needs).",
  "changes": [
+  {"date": "2026-12-26", "commit": "8b853b0e", "title": "호텔 12곳 안내 바로잡기 · 토에이·뉴 오타니 가격 버튼을 구글로",
+   "what": "호텔 홈페이지로 확인해 실전 정보 답을 고쳤다(프레지던트 대욕장·사우나 없음, 나카스 워싱턴 조식 뷔페 1,600엔, 하카타 플레이스 주차장 못 씀 등). 하카타 그린 호텔 세 곳에 12월 29일~1월 6일 휴관을, 텐진점에 무료 조식 종료를 적었다. 해외 예약 사이트 주의 공지를 낸 후쿠오카 토에이 호텔과 호텔 뉴 오타니 하카타는 가격 버튼을 아고다에서 구글로 바꿨다. 숫자는 그대로",
+   "watch": ["scroll90_rate", "tab_rate", "cta_rate"],
+   "doc": "scripts/hotel_facts.py"},
   {"date": "2026-12-26", "commit": "5e620b67", "title": "E18 유튜브 영상을 사이트에 — /hotels", "what": "공개된 영상(https://youtu.be/fDH8uNpdNFI)을 /hotels에 넣었다. 다른 화면은 그대로", "watch": ["scroll90_rate", "tab_rate", "cta_rate"], "doc": "UI-STANDARDS.md"},
   {"date": "2026-12-26", "commit": "7cb7bfa3", "title": "칸데오 텐진 대욕장 공사 안내 · 코코 텐진·도큐 스테이 하카타 얼굴 사진 빼기",
    "what": "칸데오 후쿠오카 텐진 첫 화면에 2027년 1월 4~15일 대욕장·조식 쉼과 2월까지 남은 공사를 적었다. 코코 호텔 후쿠오카 텐진과 도큐 스테이 하카타는 사람 얼굴이 크게 나온 사진을 한 장씩 뺐다(10장 → 9장). 숫자는 그대로",
