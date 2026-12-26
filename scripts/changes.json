@@ -1,6 +1,7 @@
 {
  "_doc": "배포 기록 정본(ADMIN-DESIGN §4-2). 배포하는 세션이 changes 맨 위에 1건 추가한다: date(배포일 KST) · commit · title · what(바뀐 것 한 줄) · watch(pipeline/admin_export.py METRICS 이름) · doc(설계서). 관리자 페이지 '변경 전후'가 배포일 전 14일 / 다음 날부터 14일을 비교한다. pending = 설계서에서 아직 안 한 것(title · from · why · needs).",
  "changes": [
+  {"date": "2026-12-26", "commit": "7db61a5c", "title": "E24 유튜브 영상을 사이트에 — /hotels/hotel-oriental-express-fukuoka-tenjin", "what": "공개된 영상(https://youtu.be/TXyYtcRqaoM)을 /hotels/hotel-oriental-express-fukuoka-tenjin에 넣었다. 다른 화면은 그대로", "watch": ["scroll90_rate", "tab_rate", "cta_rate"], "doc": "UI-STANDARDS.md"},
   {"date": "2026-12-26", "commit": "a30c2d17", "title": "하카타 그린 호텔 아넥스 벌레 리뷰 1건 바로잡기 · 유벨 호텔 문신 안내",
    "what": "하카타 그린 호텔 아넥스에서 '벌레'로 센 리뷰 1건은 옷에 묻은 먼지와 얼굴 발진 이야기라 벌레 건수에서 뺐다(데이터베이스 finding_overrides 893번, 원문은 그대로). 그래서 이 호텔의 실망 확률과 청결 점수가 다시 계산됐다. 후쿠오카 유벨 호텔 대욕장은 문신을 스티커로 가리면 들어갈 수 있다고 고쳤다(호텔 홈페이지)",
    "watch": ["scroll90_rate", "tab_rate", "cta_rate"],
