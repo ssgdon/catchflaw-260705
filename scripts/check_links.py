@@ -9,7 +9,7 @@
      + 인라인 JS가 pid로 상세 주소를 만드는 옛 코드('./hotels/' + h.id, hrefPrefix + h.id)가 남지 않았다
   3. 사이트맵 <loc> 수 = 채점 상세(noindex 아닌 것) + 허브 + 정적 5(홈·search·hotels·recommend·about), 모든 loc이 파일로 존재,
      noindex 상세는 사이트맵에 없다
-  4. _redirects 줄 수 = 상세 수 + 2(허브 옛 주소), 옛 pid 주소 → 슬러그 대상 파일 존재, 상세마다 정확히 1줄
+  4. _redirects 줄 수 = 상세 수 × 2 + 3 + 유튜브 짧은 주소(scripts/short_links.json), 대상 파일 존재, '*' 규칙은 맨 끝(아니면 100줄 뒤로 버려짐)
   5. 상세 전부가 홈·허브·전체 목록 중 어딘가의 서버 렌더 href로 링크된다
   6. 상세마다 .info-answer 정확히 1개, 채점 상세의 description에 호텔명·'실망 확률'
 """
@@ -155,12 +155,18 @@ report(3, '사이트맵 <loc> 수·파일', errs, f'{len(locs)}개 = 채점 상�
 errs = []
 lines = [l for l in rd.splitlines() if l.strip()]
 EXTRA_RD = 3   # 허브 2줄(/best/pool) + 옛 사이트 상세 /hotel/* 1줄(2026-11-07) — generate.py REDIRECTS
-if len(lines) != 2 * len(details) + EXTRA_RD:   # 상세마다 무확장·.html 2줄 + EXTRA_RD
-    errs.append(f'_redirects {len(lines)}줄 ≠ 상세 {len(details)}×2 + {EXTRA_RD}')
+SHORT = {f'/{e}' + (f'/{k}' if k else ''): to for e, t in json.load(open(os.path.join(ROOT, 'scripts', 'short_links.json'), encoding='utf-8')).items() for k, to in t.items()}   # 유튜브 댓글 짧은 주소(302)
+if len(lines) != 2 * len(details) + EXTRA_RD + len(SHORT):   # 상세마다 무확장·.html 2줄 + EXTRA_RD + 짧은 주소
+    errs.append(f'_redirects {len(lines)}줄 ≠ 상세 {len(details)}×2 + {EXTRA_RD} + 짧은 주소 {len(SHORT)}')
+star = [i for i, l in enumerate(lines) if '*' in l.split()[0] or '/:' in l.split()[0]]
+if star and star[0] != len(lines) - len(star):   # Cloudflare: '*' 규칙 아래는 100줄까지만 살아남는다
+    errs.append(f"'*' 규칙이 맨 끝이 아님({star[0] + 1}번째 줄) — 그 아래 규칙은 100줄 뒤로 버려진다")
+if len(lines) - len(star) > 2000 or any(len(l) > 1000 for l in lines):
+    errs.append('Cloudflare 한도 초과: 고정 규칙 2,000줄 · 한 줄 1,000자')
 targets, sources = {}, set()
 for l in lines:
     parts = l.split()
-    if len(parts) != 3 or parts[2] != '301':
+    if len(parts) != 3 or parts[2] != ('302' if parts[0] in SHORT else '301'):
         errs.append(f'형식: {l}')
         continue
     a, b, _ = parts
@@ -169,6 +175,8 @@ for l in lines:
     sources.add(a)
     if not to_file(b):
         errs.append(f'대상 파일 없음: {l}')
+    if a in SHORT and (b != SHORT[a] or 'utm_campaign=' not in b or to_file(a)):
+        errs.append(f'짧은 주소 이상: {l}')
     if a.startswith('/hotels/'):
         if not re.fullmatch(r'/hotels/ChIJ[\w-]+(\.html)?', a):
             errs.append(f'옛 주소가 pid가 아님: {l}')
@@ -176,7 +184,7 @@ for l in lines:
 for p in sorted(detail_urls):
     if targets.get(p, 0) != 2:   # 무확장 + .html
         errs.append(f'옛 주소 301 {targets.get(p, 0)}줄(2여야): {p}')
-report(4, '_redirects 줄 수·대상', errs, f'{len(lines)}줄 = 상세 {len(details)}×2(무확장·.html) + 허브 2 + 옛 사이트 1')
+report(4, '_redirects 줄 수·대상', errs, f'{len(lines)}줄 = 상세 {len(details)}×2(무확장·.html) + 허브 2 + 옛 사이트 1 + 유튜브 짧은 주소 {len(SHORT)}')
 
 # ── 5 ──
 errs = []

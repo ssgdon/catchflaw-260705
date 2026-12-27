@@ -5608,7 +5608,14 @@ def main():
     #  배포가 삭제된 파일을 남겨 둬도 옛 페이지가 뜨지 않게). best/pool(수영장)은 2026-10 허브 재구성(ecaf414)에서 제거 → 고급 숙소
     #  + 상세 옛 주소 /hotels/{pid} → /hotels/{slug} (SEO-CRAWL §2-2, 정적 규칙 = 호텔 수 + 2, Cloudflare 한도 2,000 안).
     #    '.html' 옛 주소는 플랫폼이 먼저 확장자를 떼고(308) 이 301로 이어진다(2홉) — 따로 넣지 않는다
-    W('_redirects', ''.join(f'{a} {b} 301\n' for a, b in REDIRECTS + [x for p in written for x in ((f'/hotels/{p}', f'/hotels/{SLUG[p]}'), (f'/hotels/{p}.html', f'/hotels/{SLUG[p]}'))]))
+    #  + 유튜브 고정 댓글의 짧은 주소 /e25·/e25/1 (정본 scripts/short_links.json, 도착 주소에 utm이 들어 있다 — 302: 나중에 도착지를 바꿀 수 있게)
+    #  ⚠ '*' 규칙은 반드시 맨 끝에 둔다: Cloudflare는 '*' 규칙이 한 번 나오면 그 아래를 전부 '동적 규칙'(한도 100줄)으로 세고 나머지를 버린다
+    #    (2026-11-07 '/hotel/*'를 위에 넣은 뒤 옛 호텔 주소 425줄 중 323줄이 404였던 원인, 2026-12-27 발견)
+    short = [(f'/{e}' + (f'/{k}' if k else ''), to) for e, t in json.load(open(os.path.join(ROOT, 'scripts', 'short_links.json'), encoding='utf-8')).items() for k, to in t.items()]
+    old_pid = [x for p in written for x in ((f'/hotels/{p}', f'/hotels/{SLUG[p]}'), (f'/hotels/{p}.html', f'/hotels/{SLUG[p]}'))]
+    W('_redirects', ''.join(f'{a} {b} {c}\n' for a, b, c in
+                            [(a, b, 301) for a, b in REDIRECTS if '*' not in a] + [(a, b, 301) for a, b in old_pid] + [(a, b, 302) for a, b in short]
+                            + [(a, b, 301) for a, b in REDIRECTS if '*' in a]))
     W('_headers', headers_txt())   # 정적 자산 캐시·Link preload(Early Hints) — 2026-10-20 속도 최적화
     col_slugs = [c['slug'] for c, _ in built_cols]
     W('sitemap.xml', build_sitemap([p for p in written if H[p]['scored']], col_slugs))   # 분석 준비 중(noindex)은 제외
