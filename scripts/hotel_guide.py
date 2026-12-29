@@ -444,9 +444,12 @@ def set_video(ep, url):
     n = _length(url, ep, d)
     v = {'ep': ep, 'url': url, 'date': date.today().isoformat(), 'len': f'{n // 60}분 {n % 60}초', 'title': read('유튜브_제목.txt').splitlines()[0].strip(), 'ch': ch}
     t = open(PATH, encoding='utf-8').read()
-    t, k = re.subn(r'"video": \{"ep": "%s".*?\}(?=,\n   "rooms")' % ep, lambda _: '"video": ' + json.dumps(v, ensure_ascii=False), t, flags=re.S)
-    assert k == 1, k
-    json.loads(t)
+    want, head = json.loads(t), '"video": {"ep": "%s"' % ep   # 다음 줄이 rooms가 아닐 수 있다(휴관·공사 안내 notice). 이 칸만 정확히 바꾼다
+    assert t.count(head) == 1, t.count(head)
+    i = t.index(head) + len('"video": ')
+    t = t[:i] + json.dumps(v, ensure_ascii=False) + t[json.JSONDecoder().raw_decode(t, i)[1]:]
+    want['hotels'][slug]['video'] = v
+    assert json.loads(t) == want, '다른 호텔 글이 바뀌었어요'
     with open(PATH, 'w', encoding='utf-8', newline='\n') as f:
         f.write(t)
     print(f'{slug}: {v["title"]} · {v["len"]} · 장면 {len(ch)}개. 이제 빌드하고 배포하면 상세에 나와요.')
