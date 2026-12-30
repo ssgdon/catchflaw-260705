@@ -857,7 +857,7 @@ def head(title, depth=0, description=None, canonical=None, og_image=None, extra_
     {font_loader(p)}
     <link rel="stylesheet" href="{p}css/site.css?v={V("css/site.css")}">
     <link rel="stylesheet" href="{p}css/pc.css?v={V("css/pc.css")}" media="(min-width:770px)">
-    <script>window.CF_BUILD='{BUILD}';window.CF_IMGV='{V("img/mascot")}';window.$=window.jQuery=function(f){{(window.__cfq=window.__cfq||[]).push(f);}};</script>
+    <script>window.CF_IMGV='{V("img/mascot")}';window.$=window.jQuery=function(f){{(window.__cfq=window.__cfq||[]).push(f);}};</script>
     <script src="{p}js/backnav.js?v={V("js/backnav.js")}"{D}></script>
     <script src="{p}js/common.js?v={V("js/common.js")}" defer></script>
     <script src="{p}js/vendor/jquery-3.7.1.min.js?v={V("js/vendor/jquery-3.7.1.min.js")}"{D}></script>
