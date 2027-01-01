@@ -978,7 +978,7 @@
     // ───── 홈 데이터(호텔 199곳 JSON 83KB)·검색 자동완성·지도(leaflet 42KB)는 첫 화면 뒤에 — 검색창 터치/포커스, 지도 영역 600px 근접, 로드 뒤 2.5초 중 먼저 오는 때(2026-10-20 속도) ─────
     (function(){
         var state = 0, cbs = [];   // 0 대기 · 1 받는 중 · 2 완료
-        var SRC = ['./data/index.js?v=1798760059', './data/search_index.js?v=1798760059', './js/search-ac.js?v=e280f575fe', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
+        var SRC = ['./data/index.js?v=1798803293', './data/search_index.js?v=1798803293', './js/search-ac.js?v=e280f575fe', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
         function flush(){ state = 2; var c = cbs; cbs = []; c.forEach(function(f){ try { f(); } catch (e) { if (window.console) console.error(e); } }); }
         window.cfHomeLoad = function(cb){
             if (cb) cbs.push(cb);
